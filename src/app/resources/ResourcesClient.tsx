@@ -232,7 +232,7 @@ export default function ResourcesClient() {
             <>
               {" "}
               <Link href="/credits" className="font-semibold underline underline-offset-4">
-                Top up credits →
+                How to get more →
               </Link>
             </>
           )}

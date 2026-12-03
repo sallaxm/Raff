@@ -64,13 +64,6 @@ export default function PrivacyPage() {
           </ul>
         </Section>
 
-        <Section title="Payments">
-          <p>
-            If you buy credits, the payment is handled by Tap Payments. Your card details go
-            straight to Tap and are never sent to or stored by Raff. We keep a record of each
-            purchase (amount, credits and status) for support and accounting.
-          </p>
-        </Section>
 
         <Section title="Where it’s stored">
           <p>
