@@ -73,8 +73,8 @@ export default async function HomePage() {
             <div className="flex items-center gap-2 text-sm muted">
               <Coins size={16} /> {user ? "Your credits" : "New here?"}
             </div>
-            <div className="mt-1 text-2xl font-semibold">{user ? credits : "Get 10 free"}</div>
-            <div className="mt-1 text-xs muted">{user ? "Upload to earn more, or top up" : "Sign up — every file is 2 credits"}</div>
+            <div className="mt-1 text-2xl font-semibold">{user ? credits : "Free to join"}</div>
+            <div className="mt-1 text-xs muted">{user ? "Refills to 10 every Sunday · upload to earn more" : "10 free credits every week"}</div>
           </Link>
         </div>
       </section>

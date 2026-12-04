@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, Download, Upload } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/format";
-import BuyCredits from "./BuyCredits";
+import {
+  APPROVAL_REWARD,
+  DEFAULT_DOWNLOAD_COST,
+  FIRST_UPLOAD_BONUS,
+  WEEKLY_ALLOWANCE,
+  refillLabel,
+  uploaderShare,
+} from "@/lib/credits";
 
 export const metadata: Metadata = { title: "Credits" };
 
@@ -17,10 +25,11 @@ type Tx = {
 
 const KIND_LABELS: Record<string, string> = {
   STARTER: "Welcome credits",
+  WEEKLY_REFILL: "Weekly refill",
   UPLOAD_REWARD: "Upload approved",
   UPLOAD_BONUS: "Upload bonus",
   UPLOAD_EARNING: "Someone downloaded your upload",
-  DOWNLOAD: "Downloaded a resource",
+  DOWNLOAD: "Downloaded a file",
   PURCHASE: "Bought credits",
   REFUND: "Refund",
   ADJUSTMENT: "Adjustment by Raff",
@@ -30,29 +39,19 @@ const KIND_LABELS: Record<string, string> = {
   BOUNTY_PAYOUT: "Won a bounty",
 };
 
-// Upload-reward notes are internal debug strings ("reward=…, base=…"); hide those.
+// Approval notes are internal debug strings ("reward=…, base=…"); hide those.
 function txDetail(tx: Tx) {
-  if (!tx.note || tx.kind === "UPLOAD_REWARD") return null;
+  if (!tx.note || tx.kind === "UPLOAD_REWARD" || tx.kind === "WEEKLY_REFILL") return null;
   return tx.note;
 }
 
-const PAYMENT_BANNERS: Record<string, { cls: string; text: string }> = {
-  paid: { cls: "notice-success", text: "Payment received — your credits have been added. Thank you!" },
-  pending: { cls: "notice", text: "Your payment is still processing. Credits will appear here once it's confirmed." },
-  cancelled: { cls: "notice", text: "Payment cancelled. You haven't been charged." },
-  failed: { cls: "notice-error", text: "Your payment didn't go through. You haven't been charged — please try again." },
-  error: { cls: "notice-error", text: "We couldn't confirm your payment yet. If you were charged, your credits will arrive shortly." },
-};
-
-export default async function CreditsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ payment?: string }>;
-}) {
-  const { payment } = await searchParams;
+export default async function CreditsPage() {
   const supabase = await supabaseServer();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/profile?next=/credits");
+
+  // Apply this week's refill if it hasn't happened yet (no-op otherwise).
+  await supabase.rpc("claim_weekly_refill");
 
   const [{ data: profile }, { data: txs, error: txErr }] = await Promise.all([
     supabase.from("profiles").select("credits").eq("id", auth.user.id).maybeSingle(),
@@ -65,21 +64,50 @@ export default async function CreditsPage({
   ]);
 
   const rows = (txs ?? []) as Tx[];
-  const banner = payment ? PAYMENT_BANNERS[payment] : null;
+  const balance = profile?.credits ?? 0;
 
   return (
     <main className="page-narrow">
-      {banner && <p className={banner.cls}>{banner.text}</p>}
-
       <section className="card-hero">
         <p className="text-sm muted">Available balance</p>
-        <p className="mt-1 text-5xl font-semibold tracking-tight">{profile?.credits ?? 0}</p>
-        <p className="mt-2 text-sm muted">
-          Upload useful material to earn: +2 when approved, then +1 every time someone downloads it. Or top up below.
+        <p className="mt-1 text-5xl font-semibold tracking-tight">{balance}</p>
+        <p className="mt-3 flex items-center gap-2 text-sm muted">
+          <CalendarClock size={16} className="shrink-0" />
+          {balance < WEEKLY_ALLOWANCE
+            ? `Refills to ${WEEKLY_ALLOWANCE} ${refillLabel()}.`
+            : `Free credits refill to ${WEEKLY_ALLOWANCE} every Sunday. Credits you earn above that are yours to keep.`}
         </p>
       </section>
 
-      <BuyCredits />
+      <section className="card space-y-4">
+        <h2 className="h2">How credits work</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
+            <CalendarClock size={18} className="text-blue-600 dark:text-blue-400" />
+            <div className="mt-2 font-semibold">{WEEKLY_ALLOWANCE} free every week</div>
+            <p className="mt-1 text-sm muted">
+              Every Sunday your balance is topped back up to {WEEKLY_ALLOWANCE} — enough for{" "}
+              {WEEKLY_ALLOWANCE / DEFAULT_DOWNLOAD_COST} files.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
+            <Download size={18} className="text-blue-600 dark:text-blue-400" />
+            <div className="mt-2 font-semibold">{DEFAULT_DOWNLOAD_COST} credits per file</div>
+            <p className="mt-1 text-sm muted">You pay once; opening it again later is free.</p>
+          </div>
+          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
+            <Upload size={18} className="text-blue-600 dark:text-blue-400" />
+            <div className="mt-2 font-semibold">Upload to earn more</div>
+            <p className="mt-1 text-sm muted">
+              +{APPROVAL_REWARD} when approved (+{FIRST_UPLOAD_BONUS} on your first), then +{uploaderShare()} every
+              time someone downloads it. Earned credits never reset.
+            </p>
+          </div>
+        </div>
+        <Link href="/upload" className="btn-primary">
+          <Upload size={16} /> Upload a file
+        </Link>
+      </section>
 
       <section className="space-y-3">
         <h2 className="h2">History</h2>
@@ -111,6 +139,7 @@ export default async function CreditsPage({
                       {new Date(tx.created_at).toLocaleString("en-GB", {
                         dateStyle: "medium",
                         timeStyle: "short",
+                        timeZone: "Asia/Qatar",
                       })}
                       {detail ? ` · ${detail}` : ""}
                     </p>

@@ -89,6 +89,9 @@ export default function SideNav() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
 
+      // Apply this week's free refill if it's due (no-op otherwise).
+      await supabase.rpc("claim_weekly_refill");
+
       const { data: profile } = await supabase
         .from("profiles")
         .select("role, credits")
@@ -115,7 +118,7 @@ export default function SideNav() {
             <span className="block text-xl font-semibold">{credits}</span>
           </span>
           <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white dark:bg-white dark:text-zinc-900">
-            Top up
+            Earn
           </span>
         </Link>
       )}

@@ -61,7 +61,10 @@ export default function AboutPage() {
       <div className="card">
         <h2 className="h2">Credits</h2>
         <ul className="mt-3 space-y-2 prose-body">
-          <li>• New accounts start with <strong>10 credits</strong>.</li>
+          <li>
+            • Everyone gets <strong>10 free credits every week</strong>: each Sunday your balance is
+            topped back up to 10.
+          </li>
           <li>
             • A file costs <strong>2 credits</strong>. You only pay once — re-opening it is free.
             Moderators may price exceptional material higher.
@@ -75,11 +78,8 @@ export default function AboutPage() {
             credit for a normal file). Good uploads keep paying.
           </li>
           <li>
-            • Short on credits? You can{" "}
-            <Link href="/credits" className="underline underline-offset-4">
-              top up in QAR
-            </Link>
-            .
+            • Credits you earn above 10 are <strong>never reset</strong> — sharing is how you get
+            more than 5 files a week.
           </li>
         </ul>
         <p className="mt-3 text-sm prose-body">

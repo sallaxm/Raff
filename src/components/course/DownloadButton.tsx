@@ -47,7 +47,7 @@ export default function DownloadButton({
       )}
       {state.kind === "credits" && (
         <Link href="/credits" className="text-xs text-rose-500 underline underline-offset-2">
-          Need {plural(state.cost, "credit")} · Top up
+          Need {plural(state.cost, "credit")} · Refills Sunday
         </Link>
       )}
       {state.kind === "error" && <span className="max-w-[220px] text-right text-xs text-rose-500">{state.message}</span>}

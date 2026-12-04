@@ -20,11 +20,3 @@ export function one<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
-export function formatQar(amount: number) {
-  return new Intl.NumberFormat("en-QA", {
-    style: "currency",
-    currency: "QAR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}

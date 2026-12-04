@@ -99,7 +99,7 @@ function AuthCard() {
           <p className="mt-1 text-sm muted">
             {mode === "login"
               ? "Log in with your email and password."
-              : "Sign up to start uploading and downloading resources. You get 10 free credits."}
+              : "Sign up to start uploading and downloading resources. You get 10 free credits every week."}
           </p>
         </div>
 
@@ -345,7 +345,7 @@ export default function ProfilePage() {
         </div>
 
         <Link href="/credits" className="btn-primary mt-4">
-          <Coins size={14} /> Top up credits
+          <Coins size={14} /> Credits & earning
         </Link>
       </section>
 
