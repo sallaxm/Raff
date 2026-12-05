@@ -262,13 +262,13 @@ export default function ModPage() {
                 <div className="min-w-0 w-full">
                   {!editing ? (
                     <>
-                      <div className="truncate text-lg font-semibold">
+                      <div className="truncate text-lg font-medium">
                         {r.title}
                       </div>
                       <div className="mt-1 text-sm muted">
                         {courseLine} · {r.type}
                       </div>
-                      <div className="mt-1 text-xs text-zinc-400">
+                      <div className="mt-1 text-xs text-[#6e6e73] dark:text-[#98989f]">
                         {r.cost} credits
                         {typeof r.page_count === "number" ? ` · ${r.page_count} pages` : ""}
                       </div>
@@ -392,7 +392,7 @@ export default function ModPage() {
 
                 <button
                   onClick={() => approveWithDraft(r.id)}
-                  className="btn bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="btn-primary"
                 >
                   Approve
                 </button>
@@ -415,21 +415,21 @@ export default function ModPage() {
 
               {previewOpen && (
                 <div className="mt-4">
-                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-                    {previewLoading && <div className="p-4 text-sm text-zinc-500">Loading preview…</div>}
+                  <div className="overflow-hidden rounded-[10px] border border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#1c1c1e]">
+                    {previewLoading && <div className="p-4 text-sm text-[#6e6e73]">Loading preview…</div>}
 
                     {!previewLoading && previewUrl && (
                       <iframe src={previewUrl} className="w-full h-[520px]" title="File preview" />
                     )}
 
                     {!previewLoading && !previewUrl && (
-                      <div className="p-4 text-sm text-zinc-500">No preview available.</div>
+                      <div className="p-4 text-sm text-[#6e6e73]">No preview available.</div>
                     )}
                   </div>
 
                   {previewUrl && (
-                    <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                      Tip: if preview doesn’t render,{" "}
+                    <div className="mt-2 text-xs text-[#6e6e73] dark:text-[#6e6e73] dark:text-[#98989f]">
+                      If the preview doesn’t load,{" "}
                       <a className="underline" href={previewUrl} target="_blank" rel="noreferrer">
                         open in new tab
                       </a>
@@ -444,7 +444,7 @@ export default function ModPage() {
       </div>
 
       {!loading && rows.length === 0 && (
-        <p className="card text-sm muted">No pending uploads — all caught up 🎉</p>
+        <p className="card text-sm muted">No pending uploads</p>
       )}
     </main>
   );

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronDown, FileText, Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import PinButton from "@/components/course/PinButton";
+import CourseCode from "@/components/course/CourseCode";
 import { cn } from "@/lib/format";
 import { plural } from "@/lib/credits";
 
@@ -23,17 +24,15 @@ function CourseRow({ row, pinned, signedIn }: { row: PlanRow; pinned: boolean; s
     <div className="flex items-center gap-2">
       <Link
         href={`/course/${row.course.id}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+        className="flex h-10 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 transition-colors duration-150 ease-out hover:bg-[#f2f2f7] dark:hover:bg-[#2c2c2e]"
       >
-        <span className="w-[84px] shrink-0 text-sm font-semibold tabular-nums">{row.course.code}</span>
+        <span className="w-[96px] shrink-0">
+          <CourseCode code={row.course.code} />
+        </span>
         <span className="min-w-0 flex-1 truncate text-sm">{row.course.name}</span>
-        {row.count > 0 ? (
-          <span className="badge-success shrink-0 gap-1">
-            <FileText size={12} /> {row.count}
-          </span>
-        ) : (
-          <span className="hidden shrink-0 text-xs text-zinc-400 sm:inline">no files</span>
-        )}
+        <span className={cn("count shrink-0", row.count > 0 && "text-[#000000] dark:text-[#ffffff]")}>
+          {row.count > 0 ? plural(row.count, "file") : <span className="hidden sm:inline">no files</span>}
+        </span>
       </Link>
       {signedIn && <PinButton courseId={row.course.id} pinned={pinned} compact />}
     </div>
@@ -87,43 +86,43 @@ export default function StudyPlan({
   return (
     <div className="space-y-4">
       <label className="input flex items-center gap-2">
-        <Search size={16} className="shrink-0 text-zinc-400" />
+        <Search size={16} strokeWidth={1.5} className="shrink-0 text-[#6e6e73]" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={`Filter ${rows.length} courses…`}
+          placeholder={`Filter ${rows.length} courses`}
           aria-label="Filter courses"
           className="w-full bg-transparent outline-none"
         />
         {q && (
-          <button type="button" onClick={() => setQ("")} aria-label="Clear filter" className="text-zinc-400 hover:text-zinc-600">
-            <X size={16} />
+          <button type="button" onClick={() => setQ("")} aria-label="Clear filter" className="text-[#6e6e73] dark:text-[#98989f] hover:text-[#000000] dark:hover:text-[#ffffff]">
+            <X size={16} strokeWidth={1.5} />
           </button>
         )}
       </label>
 
       {signedIn && (
-        <p className="text-xs muted">Tip: tap the bookmark next to a course to add it to My courses on your home page.</p>
+        <p className="text-sm muted">Bookmark the courses you&apos;re taking to keep them on your home page</p>
       )}
 
       {years.map(({ year, terms }) => (
         <details key={year} open className="card group p-0">
           <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4">
-            <span className="text-lg font-semibold">Year {year}</span>
-            <ChevronDown size={18} className="text-zinc-400 transition group-open:rotate-180" />
+            <span className="text-lg font-medium">Year {year}</span>
+            <ChevronDown size={18} strokeWidth={1.5} className="text-[#6e6e73] transition-transform duration-200 ease-out group-open:rotate-180" />
           </summary>
 
           <div className="space-y-4 px-2 pb-4 sm:px-3">
             {terms.map(([term, { required, pools }]) => (
               <div key={term}>
-                <div className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                <div className="px-3 pb-2 text-sm font-medium text-[#6e6e73] dark:text-[#98989f]">
                   {TERM_LABEL[term] ?? `Term ${term}`}
                 </div>
                 {required.map((r) => (
                   <CourseRow key={r.course.id} row={r} pinned={pinned.has(r.course.id)} signedIn={signedIn} />
                 ))}
                 {[...pools.entries()].map(([label, options]) => (
-                  <details key={label} className="group/pool mt-1 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700" open={Boolean(q)}>
+                  <details key={label} className="group/pool mt-1 rounded-[10px] border border-dashed border-black/[0.12] dark:border-white/[0.12]" open={Boolean(q)}>
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm">
                       <span className="min-w-0">
                         <span className="font-medium">{label.replace(/:.*$/, "")}</span>
@@ -134,9 +133,9 @@ export default function StudyPlan({
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         {options.some((o) => o.count > 0) && (
-                          <span className="badge-success">{options.reduce((n, o) => n + o.count, 0)} files</span>
+                          <span className="count">{plural(options.reduce((n, o) => n + o.count, 0), "file")}</span>
                         )}
-                        <ChevronDown size={16} className={cn("text-zinc-400 transition group-open/pool:rotate-180")} />
+                        <ChevronDown size={16} strokeWidth={1.5} className="text-[#6e6e73] transition-transform duration-200 ease-out group-open/pool:rotate-180" />
                       </span>
                     </summary>
                     <div className="pb-1">

@@ -16,9 +16,7 @@ export default function GuidelinesPage() {
         <div className="mt-6 space-y-6">
 
           <div>
-            <h2 className="font-semibold text-lg">
-              ✅ Allowed
-            </h2>
+            <h2 className="h2">Allowed</h2>
 
             <ul className="mt-2 space-y-1 prose-body">
               <li>• Your own notes</li>
@@ -31,9 +29,7 @@ export default function GuidelinesPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-lg text-rose-600">
-              ❌ Not Allowed
-            </h2>
+            <h2 className="h2">Not allowed</h2>
 
             <ul className="mt-2 space-y-1 prose-body">
               <li>• Leaked exams or tests</li>
@@ -45,7 +41,7 @@ export default function GuidelinesPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-lg">
+            <h2 className="font-medium text-lg">
               Moderation
             </h2>
 
@@ -57,7 +53,7 @@ export default function GuidelinesPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-lg">
+            <h2 className="font-medium text-lg">
               When in doubt — don’t upload
             </h2>
 

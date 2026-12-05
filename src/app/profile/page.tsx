@@ -95,7 +95,7 @@ function AuthCard() {
     <main className="mx-auto w-full max-w-md px-4 py-10">
       <form onSubmit={submit} className="card-hero space-y-4">
         <div>
-          <h1 className="h1">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+          <h1 className="h1">{mode === "login" ? "Log in to Raff" : "Create your account"}</h1>
           <p className="mt-1 text-sm muted">
             {mode === "login"
               ? "Log in with your email and password."
@@ -147,7 +147,7 @@ function AuthCard() {
             type="button"
             onClick={resetPassword}
             disabled={busy}
-            className="text-sm muted underline underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
+            className="text-sm muted underline underline-offset-4 hover:text-[#000000] dark:hover:text-[#ffffff]"
           >
             Forgot password?
           </button>
@@ -327,7 +327,7 @@ export default function ProfilePage() {
             <p className="mt-1 truncate muted">{user.email}</p>
           </div>
           <button type="button" onClick={logout} className="btn-secondary">
-            <LogOut size={14} /> Log out
+            <LogOut size={14} strokeWidth={1.5} /> Log out
           </button>
         </div>
 
@@ -337,31 +337,31 @@ export default function ProfilePage() {
             { label: "Approved uploads", value: approved },
             { label: "Downloads", value: purchases.length },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white/70 p-3 dark:bg-zinc-900/60">
-              <div className="text-2xl font-semibold">{stat.value}</div>
+            <div key={stat.label} className="rounded-lg bg-[#f2f2f7] p-3 dark:bg-[#2c2c2e]">
+              <div className="text-2xl font-medium">{stat.value}</div>
               <div className="text-xs muted">{stat.label}</div>
             </div>
           ))}
         </div>
 
         <Link href="/credits" className="btn-primary mt-4">
-          <Coins size={14} /> Credits & earning
+          <Coins size={14} strokeWidth={1.5} /> Credits & earning
         </Link>
       </section>
 
       <section className="card flex flex-wrap items-center gap-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-          <GraduationCap size={20} />
+        <span className="app-icon h-11 w-11">
+          <GraduationCap size={20} strokeWidth={1.5} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-xs muted">My program</div>
-          <div className="truncate font-semibold">{program?.name ?? "Not chosen yet"}</div>
+          <div className="truncate font-medium">{program?.name ?? "Not chosen yet"}</div>
           <div className="text-xs muted">{pinnedCount} pinned course{pinnedCount === 1 ? "" : "s"}</div>
         </div>
         <div className="flex gap-2">
           {program && (
             <Link href={`/browse/major/${program.id}`} className="btn-secondary">
-              <BookOpen size={14} /> Study plan
+              <BookOpen size={14} strokeWidth={1.5} /> Study plan
             </Link>
           )}
           <Link href="/browse" className={program ? "btn-ghost" : "btn-primary"}>
@@ -392,7 +392,7 @@ export default function ProfilePage() {
               Nothing downloaded yet. <Link href="/resources" className="underline underline-offset-4">Browse resources →</Link>
             </p>
           ) : (
-            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
               {purchases.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
@@ -408,7 +408,7 @@ export default function ProfilePage() {
                       disabled={downloadingId === p.resource.id}
                       className="btn-secondary shrink-0"
                     >
-                      <Download size={14} />
+                      <Download size={14} strokeWidth={1.5} />
                       {downloadingId === p.resource.id ? "Opening…" : "Download"}
                     </button>
                   )}
@@ -421,7 +421,7 @@ export default function ProfilePage() {
             No uploads yet. <Link href="/upload" className="underline underline-offset-4">Upload your first resource →</Link>
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
             {uploads.map((u) => (
               <li key={u.id} className="py-3">
                 <div className="flex items-center justify-between gap-3">
@@ -436,7 +436,7 @@ export default function ProfilePage() {
                   </p>
                 )}
                 {u.status === "rejected" && u.rejected_reason && (
-                  <p className="mt-1 text-xs text-rose-500">Reason: {u.rejected_reason}</p>
+                  <p className="mt-1 text-xs text-[#ff3b30] dark:text-[#ff453a]">Reason: {u.rejected_reason}</p>
                 )}
               </li>
             ))}

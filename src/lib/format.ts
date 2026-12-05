@@ -20,3 +20,8 @@ export function one<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
+
+/** "MATH1030" → "MATH 1030" (letters and number split, like a library call number). */
+export function formatCode(code: string) {
+  return code.replace(/^([A-Za-z]+)\s*(\d)/, "$1 $2");
+}

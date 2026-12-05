@@ -54,7 +54,7 @@ export default async function CollegeMajorsPage({
           <p className="muted">Choose your program to see its study plan</p>
         </div>
         <Link href="/browse" className="btn-secondary">
-          <ArrowLeft size={14} /> Back
+          <ArrowLeft size={14} strokeWidth={1.5} /> Back
         </Link>
       </div>
 
@@ -70,12 +70,12 @@ export default async function CollegeMajorsPage({
               {g.items.map((m) => (
                 <Link key={m.id} href={`/browse/major/${m.id}`} className="card card-hover flex items-center justify-between gap-4 py-4">
                   <span className="min-w-0">
-                    <span className="block font-semibold">{m.name}</span>
+                    <span className="block font-medium">{m.name}</span>
                     <span className="block text-xs muted">
                       {[m.shortName, m.courses ? `${m.courses} courses` : "Study plan coming soon"].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <ChevronRight size={18} className="shrink-0 text-zinc-400" />
+                  <ChevronRight size={18} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
                 </Link>
               ))}
             </section>

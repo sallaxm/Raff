@@ -26,23 +26,23 @@ export default function SearchBox({
   return (
     <form onSubmit={submit} role="search" className="flex gap-2">
       <label
-        className={`flex flex-1 items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-100 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-within:ring-blue-900/50 ${
+        className={`flex flex-1 items-center gap-2 rounded-xl bg-[#767680]/[0.12] px-3 transition-[box-shadow,background-color] duration-150 ease-out focus-within:bg-white focus-within:ring-2 focus-within:ring-accent/50 dark:bg-[#767680]/[0.24] dark:focus-within:bg-[#1c1c1e] ${
           size === "lg" ? "py-3.5" : "py-2.5"
         }`}
       >
-        <Search size={18} className="shrink-0 text-zinc-400" />
+        <Search size={18} strokeWidth={1.75} className="shrink-0 text-[#8e8e93]" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Course code or name, e.g. MATH1030 or Calculus"
+          placeholder="Course code or name"
           aria-label="Search courses and files"
           autoFocus={autoFocus}
-          className="w-full bg-transparent text-sm outline-none"
+          className="w-full bg-transparent text-[16px] outline-none placeholder:text-[#8e8e93]"
           enterKeyHint="search"
         />
         {q && (
-          <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-zinc-400 hover:text-zinc-600">
-            <X size={16} />
+          <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-[#6e6e73] dark:text-[#98989f] hover:text-[#000000] dark:hover:text-[#ffffff]">
+            <X size={16} strokeWidth={1.5} />
           </button>
         )}
       </label>

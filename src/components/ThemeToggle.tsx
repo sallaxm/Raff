@@ -27,10 +27,10 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Toggle theme"
-      className="btn-secondary h-9 w-9 rounded-full p-0"
+      className="btn-ghost h-9 w-9 px-0"
     >
-      <Moon size={16} className="dark:hidden" />
-      <Sun size={16} className="hidden dark:block" />
+      <Moon size={16} strokeWidth={1.5} className="dark:hidden" />
+      <Sun size={16} strokeWidth={1.5} className="hidden dark:block" />
     </button>
   );
 }

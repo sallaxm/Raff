@@ -99,14 +99,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {files.length === 0 ? (
               <p className="text-sm muted">No file titles match “{q}”. Try the course code instead.</p>
             ) : (
-              <ul className="card divide-y divide-zinc-100 p-0 dark:divide-zinc-800">
+              <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
                 {files.map((f) => (
                   <li key={f.id}>
                     <Link
                       href={f.course ? `/course/${f.course.id}` : "/resources"}
-                      className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                      className="flex items-center gap-3 px-5 py-3.5 transition-colors duration-150 ease-out hover:bg-[#fbfbfd] dark:hover:bg-[#2c2c2e]"
                     >
-                      <FileText size={18} className="shrink-0 text-zinc-400" />
+                      <FileText size={18} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-medium">{f.title}</div>
                         <div className="truncate text-xs muted">

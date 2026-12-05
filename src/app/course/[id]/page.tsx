@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { FileText, Upload } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { RESOURCE_TYPES } from "@/lib/courses";
-import { one, timeAgo } from "@/lib/format";
+import { formatCode, one, timeAgo } from "@/lib/format";
 import { plural } from "@/lib/credits";
 import DownloadButton from "@/components/course/DownloadButton";
 import PinButton from "@/components/course/PinButton";
+import CourseCode from "@/components/course/CourseCode";
 import TypeFilter from "./TypeFilter";
 
 type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ type?: string }> };
@@ -75,8 +76,8 @@ export default async function CoursePage({ params, searchParams }: Params) {
       <section className="card-hero space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-400">{course.code}</p>
-            <h1 className="h1 mt-1">{course.name}</h1>
+            <CourseCode code={course.code} size="lg" />
+            <h1 className="h1 mt-3">{course.name}</h1>
             <p className="mt-2 text-sm muted">
               {plural(files.length, "file")}
               {course.credits ? ` · ${plural(course.credits, "credit hour")}` : ""}
@@ -85,18 +86,18 @@ export default async function CoursePage({ params, searchParams }: Params) {
           <div className="flex flex-wrap gap-2">
             <PinButton courseId={course.id} pinned={Boolean(pinRes.data)} />
             <Link href={`/upload?course=${course.id}`} className="btn-secondary">
-              <Upload size={16} /> Upload
+              <Upload size={16} strokeWidth={1.5} /> Upload
             </Link>
           </div>
         </div>
 
         {programList.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-black/[0.06] pt-4 dark:border-white/[0.06]">
             {programList.slice(0, 8).map((p) => (
               <Link
                 key={p.major!.id}
                 href={`/browse/major/${p.major!.id}`}
-                className="badge-neutral hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                className="badge-neutral transition-colors duration-150 ease-out hover:bg-[#e5e5ea] dark:hover:bg-[#3a3a3c]"
                 title={p.major!.name}
               >
                 {p.major!.short_name ?? p.major!.name} · Year {p.year}
@@ -110,13 +111,13 @@ export default async function CoursePage({ params, searchParams }: Params) {
 
       {files.length === 0 ? (
         <div className="card space-y-3 text-center">
-          <FileText size={28} className="mx-auto text-zinc-300 dark:text-zinc-600" />
-          <p className="font-medium">No files for {course.code} yet</p>
+          <FileText size={24} strokeWidth={1.5} className="mx-auto text-[#aeaeb2] dark:text-[#636366]" />
+          <p className="font-medium">No files for {formatCode(course.code)} yet</p>
           <p className="text-sm muted">
-            Have notes or a past paper for this course? Upload it and earn credits when it&apos;s approved.
+            Have notes or a past paper for this course? Upload it and earn credits once it&apos;s approved.
           </p>
           <Link href={`/upload?course=${course.id}`} className="btn-primary mx-auto">
-            <Upload size={16} /> Upload the first file
+            <Upload size={16} strokeWidth={1.5} /> Upload the first file
           </Link>
         </div>
       ) : (
@@ -129,15 +130,15 @@ export default async function CoursePage({ params, searchParams }: Params) {
             />
           )}
 
-          <ul className="card divide-y divide-zinc-100 p-0 dark:divide-zinc-800">
+          <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
             {shown.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                  <FileText size={18} />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#f2f2f7] text-[#6e6e73] dark:bg-[#2c2c2e] dark:text-[#98989f]">
+                  <FileText size={16} strokeWidth={1.5} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{r.title}</div>
-                  <div className="truncate text-xs muted">
+                  <div className="truncate text-sm muted">
                     {r.type}
                     {typeof r.page_count === "number" ? ` · ${plural(r.page_count, "page")}` : ""} · {timeAgo(r.created_at)}
                   </div>

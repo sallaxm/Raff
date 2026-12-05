@@ -55,20 +55,20 @@ export default function PinButton({
         aria-label={label}
         title={label}
         className={cn(
-          "grid h-9 w-9 shrink-0 place-items-center rounded-full transition",
+          "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-150 ease-out",
           pinned
-            ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-            : "bg-zinc-100 text-zinc-500 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-white"
+            ? "text-accent hover:bg-accent-soft dark:text-accent-ink dark:hover:bg-accent/20"
+            : "text-[#6e6e73] hover:bg-[#f2f2f7] hover:text-[#000000] dark:text-[#98989f] dark:hover:bg-[#2c2c2e] dark:hover:text-[#ffffff]"
         )}
       >
-        <Icon size={16} />
+        <Icon size={16} strokeWidth={1.5} />
       </button>
     );
   }
 
   return (
     <button type="button" onClick={toggle} disabled={busy} className={pinned ? "btn-secondary" : "btn-primary"}>
-      <Icon size={16} />
+      <Icon size={16} strokeWidth={1.5} />
       {label}
     </button>
   );

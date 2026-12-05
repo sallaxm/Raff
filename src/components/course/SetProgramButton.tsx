@@ -29,14 +29,14 @@ export default function SetProgramButton({ majorId, isMine }: { majorId: string;
   if (mine) {
     return (
       <span className="btn-secondary cursor-default">
-        <Check size={16} /> My program
+        <Check size={16} strokeWidth={1.5} /> My program
       </span>
     );
   }
 
   return (
     <button type="button" onClick={setProgram} disabled={busy} className="btn-primary">
-      <GraduationCap size={16} /> This is my program
+      <GraduationCap size={16} strokeWidth={1.5} /> This is my program
     </button>
   );
 }

@@ -48,10 +48,10 @@ export default function AboutPage() {
           {steps.map((s, i) => (
             <li
               key={s.title}
-              className="rounded-2xl border border-zinc-200 bg-white/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
+              className="rounded-[10px] bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]"
             >
-              <div className="text-xs font-semibold text-zinc-400">STEP {i + 1}</div>
-              <div className="mt-1 font-semibold">{s.title}</div>
+              <div className="count">{i + 1}</div>
+              <div className="mt-1 font-medium">{s.title}</div>
               <p className="mt-1 text-sm muted">{s.body}</p>
             </li>
           ))}

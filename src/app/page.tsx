@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Coins, FileText, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Upload } from "lucide-react";
 import SearchBox from "./_components/SearchBox";
 import CourseCard from "@/components/course/CourseCard";
+import CourseCode from "@/components/course/CourseCode";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getCourseCounts, getStudentContext } from "@/lib/courses";
 import { one, timeAgo } from "@/lib/format";
@@ -56,27 +57,32 @@ export default async function HomePage() {
 
   return (
     <main className="page">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-[32px] border border-zinc-200/80 bg-gradient-to-br from-pink-100/70 via-blue-100/60 to-purple-100/70 p-6 shadow-sm md:p-8 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800">
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-xl flex-1 space-y-3">
-            <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Find files for your course.</h1>
-            <p className="prose-body">
-              Past papers, notes and labs from UDST students, organised by course. Search a course code to start.
-            </p>
-            <div className="pt-1">
-              <SearchBox size="lg" />
-            </div>
+      {/* Hero: pastel gradient sheet, the search, and the balance as a wallet pass */}
+      <section className="card-hero grid gap-8 md:grid-cols-[minmax(0,1fr)_260px] md:items-center">
+        <div className="space-y-4">
+          <h1 className="max-w-xl font-display text-[34px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[46px] md:tracking-[-0.03em]">
+            Past papers and notes for every UDST course
+          </h1>
+          <p className="max-w-lg text-[17px] leading-[26px] prose-body">
+            Shared by students, filed by course code. Search a course to see everything for it.
+          </p>
+          <div className="max-w-xl pt-1">
+            <SearchBox size="lg" />
           </div>
-
-          <Link href={user ? "/credits" : "/profile"} className="card card-hover w-full shrink-0 md:w-[220px]">
-            <div className="flex items-center gap-2 text-sm muted">
-              <Coins size={16} /> {user ? "Your credits" : "New here?"}
-            </div>
-            <div className="mt-1 text-2xl font-semibold">{user ? credits : "Free to join"}</div>
-            <div className="mt-1 text-xs muted">{user ? "Refills to 10 every Sunday · upload to earn more" : "10 free credits every week"}</div>
-          </Link>
         </div>
+
+        <Link href={user ? "/credits" : "/profile"} className="wallet-card block transition-transform duration-150 ease-out active:scale-[0.98]">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-white/90">Raff credits</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">Weekly</span>
+          </div>
+          <div className="mt-6 font-display text-[44px] font-semibold leading-none tabular-nums tracking-[-0.02em]">
+            {user ? credits : 10}
+          </div>
+          <div className="mt-2 text-sm text-white/85">
+            {user ? "Refills to 10 every Sunday" : "Free every week · 2 per file"}
+          </div>
+        </Link>
       </section>
 
       {/* My courses */}
@@ -94,13 +100,13 @@ export default async function HomePage() {
                     </Link>
                   </>
                 ) : (
-                  "Pin the courses you're taking for one-tap access"
+                  "Pin the courses you're taking to keep them here"
                 )}
               </p>
             </div>
             {ctx.pinned.length > 0 && (
               <Link href={major ? `/browse/major/${major.id}` : "/browse"} className="btn-ghost">
-                Edit <ArrowRight size={14} />
+                Edit <ArrowRight size={16} strokeWidth={1.5} />
               </Link>
             )}
           </div>
@@ -116,36 +122,36 @@ export default async function HomePage() {
               href={major ? `/browse/major/${major.id}` : "/browse"}
               className="card card-hover flex items-center gap-4 border-dashed"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                <GraduationCap size={20} />
-              </span>
+              <GraduationCap size={18} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">
+                <span className="block font-medium">
                   {major ? "Pick this semester's courses" : "Choose your program"}
                 </span>
                 <span className="block text-sm muted">
                   {major
-                    ? "Open your study plan and tap the bookmark on each course you're taking."
-                    : "We'll show your study plan year by year so you can pin your courses."}
+                    ? "Open your study plan and bookmark each course you're taking"
+                    : "Your study plan, year by year, so you can pin your courses"}
                 </span>
               </span>
-              <ArrowRight size={18} className="shrink-0 text-zinc-400" />
+              <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-[#6e6e73]" />
             </Link>
           )}
         </section>
       )}
 
       {!user && (
-        <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <section className="card grid grid-cols-1 divide-y divide-black/[0.08] p-0 dark:divide-white/[0.08] md:grid-cols-3 md:divide-x md:divide-y-0">
           {[
-            { href: "/browse", icon: GraduationCap, title: "Pick your program", text: "Every UDST bachelor, diploma and master's study plan, year by year." },
-            { href: "/search", icon: FileText, title: "Open a course", text: "Every past paper, note and lab for that course in one list." },
-            { href: "/profile", icon: Sparkles, title: "Share & earn", text: "Earn credits every time someone downloads your upload." },
+            { href: "/browse", icon: GraduationCap, title: "Find your program", text: "Every UDST bachelor, diploma and master's study plan, year by year" },
+            { href: "/search", icon: FileText, title: "Open a course", text: "Every past paper, note and lab for that course in one list" },
+            { href: "/profile", icon: Upload, title: "Share and earn", text: "Earn a credit each time someone downloads your upload" },
           ].map(({ href, icon: Icon, title, text }) => (
-            <Link key={title} href={href} className="card card-hover">
-              <Icon size={18} className="text-blue-600 dark:text-blue-400" />
-              <div className="mt-2 font-semibold">{title}</div>
-              <p className="mt-1 text-sm muted">{text}</p>
+            <Link key={title} href={href} className="p-5 transition-colors duration-150 ease-out hover:bg-[#fbfbfd] dark:hover:bg-[#2c2c2e]">
+              <div className="flex items-center gap-2.5">
+                <Icon size={18} strokeWidth={1.75} className="text-accent dark:text-accent-ink" />
+                <span className="font-medium">{title}</span>
+              </div>
+              <p className="mt-1.5 text-sm muted">{text}</p>
             </Link>
           ))}
         </section>
@@ -160,7 +166,7 @@ export default async function HomePage() {
               <p className="text-sm muted">Where students are sharing the most</p>
             </div>
             <Link href="/browse" className="btn-ghost">
-              All programs <ArrowRight size={14} />
+              All programs <ArrowRight size={16} strokeWidth={1.5} />
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -185,28 +191,32 @@ export default async function HomePage() {
             <p className="text-sm muted">Newly approved files</p>
           </div>
           <Link href="/resources" className="btn-ghost">
-            All files <ArrowRight size={14} />
+            All files <ArrowRight size={16} strokeWidth={1.5} />
           </Link>
         </div>
 
         {latest.length === 0 ? (
-          <p className="card text-sm muted">No uploads yet — be the first!</p>
+          <p className="card text-sm muted">No uploads yet</p>
         ) : (
-          <ul className="card divide-y divide-zinc-100 p-0 dark:divide-zinc-800">
+          <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
             {latest.map((r) => (
               <li key={r.id}>
                 <Link
                   href={r.course ? `/course/${r.course.id}` : "/resources"}
-                  className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                  className="flex items-center gap-3 px-5 py-3.5 transition-colors duration-150 ease-out hover:bg-[#fbfbfd] dark:hover:bg-[#2c2c2e]"
                 >
-                  <FileText size={18} className="shrink-0 text-zinc-400" />
+                  {r.course ? (
+                    <CourseCode code={r.course.code} className="shrink-0" />
+                  ) : (
+                    <FileText size={16} strokeWidth={1.5} className="shrink-0 text-[#6e6e73]" />
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{r.title}</div>
-                    <div className="truncate text-xs muted">
-                      {r.course ? `${r.course.code} · ${r.course.name}` : "Whole program"} · {r.type} · {timeAgo(r.created_at)}
+                    <div className="truncate text-sm muted">
+                      {r.course ? r.course.name : "Whole program"} · {r.type} · {timeAgo(r.created_at)}
                     </div>
                   </div>
-                  <ArrowRight size={16} className="shrink-0 text-zinc-300" />
+                  <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-[#aeaeb2]" />
                 </Link>
               </li>
             ))}

@@ -187,14 +187,14 @@ export default function ResourcesClient() {
 
         <Link href={credits === null ? "/profile" : "/credits"} className="card card-hover px-5 py-3">
           <div className="text-xs muted">Your credits</div>
-          <div className="text-2xl font-semibold">{credits ?? "Sign in"}</div>
+          <div className="text-2xl font-medium">{credits ?? "Sign in"}</div>
         </Link>
       </div>
 
       {/* Search + filters */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         <label className="input flex items-center gap-2 md:col-span-2">
-          <Search size={16} className="shrink-0 text-zinc-400" />
+          <Search size={16} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -203,8 +203,8 @@ export default function ResourcesClient() {
             className="w-full bg-transparent outline-none"
           />
           {q && (
-            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-zinc-400 hover:text-zinc-600">
-              <X size={16} />
+            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-[#6e6e73] dark:text-[#98989f] hover:text-[#000000] dark:hover:text-[#ffffff]">
+              <X size={16} strokeWidth={1.5} />
             </button>
           )}
         </label>
@@ -231,7 +231,7 @@ export default function ResourcesClient() {
           {notice.kind === "credits" && (
             <>
               {" "}
-              <Link href="/credits" className="font-semibold underline underline-offset-4">
+              <Link href="/credits" className="font-medium underline underline-offset-4">
                 How to get more →
               </Link>
             </>
@@ -252,12 +252,12 @@ export default function ResourcesClient() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {items.map((r) => (
             <div key={r.id} className="card flex items-start gap-3 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                <FileText size={18} />
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#f2f2f7] text-[#6e6e73] dark:bg-[#2c2c2e] dark:text-[#98989f]">
+                <FileText size={16} strokeWidth={1.5} />
               </span>
 
               <div className="min-w-0 flex-1">
-                <div className="truncate font-semibold">{r.title}</div>
+                <div className="truncate font-medium">{r.title}</div>
                 <div className="truncate text-sm muted">
                   {r.course ? (
                     <Link href={`/course/${r.course.id}`} className="hover:underline">
@@ -268,7 +268,7 @@ export default function ResourcesClient() {
                   )}{" "}
                   · {r.type}
                 </div>
-                <div className="mt-1 text-xs text-zinc-400">
+                <div className="mt-1 text-xs text-[#6e6e73] dark:text-[#98989f]">
                   {typeof r.page_count === "number" ? `${plural(r.page_count, "page")} · ` : ""}
                   {plural(r.cost, "credit")}
                 </div>
@@ -281,7 +281,7 @@ export default function ResourcesClient() {
                   disabled={busyId === r.id}
                   className="btn-primary"
                 >
-                  {busyId === r.id ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                  {busyId === r.id ? <Loader2 size={14} strokeWidth={1.5} className="animate-spin" /> : <Download size={14} strokeWidth={1.5} />}
                   Get
                 </button>
                 {isMod && (
@@ -292,7 +292,7 @@ export default function ResourcesClient() {
                     className="btn-danger"
                     aria-label={`Delete ${r.title}`}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={14} strokeWidth={1.5} />
                   </button>
                 )}
               </div>
