@@ -78,7 +78,7 @@ export default async function MajorPage({ params }: Params) {
           <div className="min-w-0">
             {college && (
               <Link href={`/browse/college/${college.slug}`} className="inline-flex items-center gap-1 text-sm muted hover:underline">
-                <ArrowLeft size={14} /> {college.name}
+                <ArrowLeft size={14} strokeWidth={1.5} /> {college.name}
               </Link>
             )}
             <h1 className="h1 mt-1">{major.name}</h1>
@@ -93,7 +93,7 @@ export default async function MajorPage({ params }: Params) {
           {auth.user && <SetProgramButton majorId={major.id} isMine={ctx.majorId === major.id} />}
           {major.source_url && (
             <a href={major.source_url} target="_blank" rel="noreferrer" className="btn-ghost">
-              Official plan <ExternalLink size={14} />
+              Official plan <ExternalLink size={14} strokeWidth={1.5} />
             </a>
           )}
         </div>

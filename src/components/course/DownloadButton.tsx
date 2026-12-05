@@ -31,26 +31,26 @@ export default function DownloadButton({
         className={owned || state.kind === "done" ? "btn-secondary" : "btn-primary"}
       >
         {state.kind === "busy" ? (
-          <Loader2 size={14} className="animate-spin" />
+          <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
         ) : owned || state.kind === "done" ? (
-          <Check size={14} />
+          <Check size={16} strokeWidth={1.5} />
         ) : (
-          <Download size={14} />
+          <Download size={16} strokeWidth={1.5} />
         )}
-        {owned || state.kind === "done" ? "Open" : `Get · ${cost}`}
+        {owned || state.kind === "done" ? "Open" : <>Get <span className="font-mono tabular-nums opacity-80">{cost}</span></>}
       </button>
 
       {state.kind === "login" && (
-        <Link href="/profile" className="text-xs text-rose-500 underline underline-offset-2">
+        <Link href="/profile" className="text-xs text-[#ff3b30] dark:text-[#ff453a] underline underline-offset-2">
           Log in to download
         </Link>
       )}
       {state.kind === "credits" && (
-        <Link href="/credits" className="text-xs text-rose-500 underline underline-offset-2">
+        <Link href="/credits" className="text-xs text-[#ff3b30] dark:text-[#ff453a] underline underline-offset-2">
           Need {plural(state.cost, "credit")} · Refills Sunday
         </Link>
       )}
-      {state.kind === "error" && <span className="max-w-[220px] text-right text-xs text-rose-500">{state.message}</span>}
+      {state.kind === "error" && <span className="max-w-[220px] text-right text-xs text-[#ff3b30] dark:text-[#ff453a]">{state.message}</span>}
     </div>
   );
 }

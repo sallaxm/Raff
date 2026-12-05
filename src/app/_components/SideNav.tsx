@@ -66,16 +66,24 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-2xl px-3 py-2 text-sm transition",
+        "flex h-9 items-center gap-2.5 rounded-[10px] px-3 text-[15px] transition-colors duration-150 ease-out",
         active
-          ? "bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-900"
-          : "text-zinc-700 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+          ? "bg-accent font-medium text-white dark:bg-accent-ink"
+          : "text-black hover:bg-black/[0.05] dark:text-white dark:hover:bg-white/[0.08]"
       )}
     >
-      <Icon size={16} className={active ? "" : "opacity-70"} />
+      <Icon
+        size={18}
+        strokeWidth={1.75}
+        className={cn("shrink-0", active ? "text-white" : "text-accent dark:text-accent-ink")}
+      />
       {item.label}
     </Link>
   );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <div className="px-3 pb-1.5 pt-5 text-[13px] font-medium text-[#6e6e73] dark:text-[#98989f]">{children}</div>;
 }
 
 export default function SideNav() {
@@ -107,27 +115,20 @@ export default function SideNav() {
   const isMod = role === "mod" || role === "admin";
 
   return (
-    <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
+    <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-6">
       {credits !== null && (
         <Link
           href="/credits"
-          className="mb-2 mt-1 flex items-center justify-between rounded-2xl border border-zinc-200/80 bg-gradient-to-br from-blue-50 via-white to-pink-50 p-3 transition hover:shadow-sm dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-800"
+          className="wallet-card mb-1 flex items-center justify-between px-4 py-3 transition-transform duration-150 ease-out active:scale-[0.98]"
         >
-          <span>
-            <span className="block text-xs muted">Credits</span>
-            <span className="block text-xl font-semibold">{credits}</span>
-          </span>
-          <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white dark:bg-white dark:text-zinc-900">
-            Earn
-          </span>
+          <span className="text-sm font-medium text-white/85">Credits</span>
+          <span className="font-display text-[22px] font-semibold tabular-nums leading-none">{credits}</span>
         </Link>
       )}
 
       {SECTIONS.map((section) => (
         <div key={section.title}>
-          <div className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            {section.title}
-          </div>
+          <SectionLabel>{section.title}</SectionLabel>
           <div className="space-y-0.5">
             {section.items.map((item) => (
               <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />
@@ -138,9 +139,7 @@ export default function SideNav() {
 
       {isMod && (
         <div>
-          <div className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Moderator
-          </div>
+          <SectionLabel>Moderator</SectionLabel>
           <NavLink item={MOD_ITEM} active={isActive(pathname, MOD_ITEM.href)} />
         </div>
       )}

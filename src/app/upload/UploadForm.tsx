@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PDFDocument } from "pdf-lib";
 import { BookOpen, Search, UploadCloud, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import CourseCode from "@/components/course/CourseCode";
 import { APPROVAL_REWARD, downloadCost, FIRST_UPLOAD_BONUS, uploaderShare } from "@/lib/credits";
 import { cn } from "@/lib/format";
 
@@ -96,14 +97,14 @@ function CoursePicker({
 
   if (value) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50/60 px-4 py-3 dark:border-blue-900 dark:bg-blue-950/30">
-        <BookOpen size={18} className="shrink-0 text-blue-600 dark:text-blue-400" />
+      <div className="flex items-center gap-3 rounded-[10px] border border-black/[0.08] bg-[#f2f2f7] px-4 py-3 dark:border-white/[0.08] dark:bg-[#2c2c2e]">
+        <BookOpen size={18} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
         <div className="min-w-0 flex-1">
-          <div className="font-semibold">{value.code}</div>
+          <CourseCode code={value.code} />
           <div className="truncate text-sm muted">{value.name}</div>
         </div>
         <button type="button" onClick={() => onChange(null)} className="btn-ghost px-2" aria-label="Change course">
-          <X size={16} /> Change
+          <X size={16} strokeWidth={1.5} /> Change
         </button>
       </div>
     );
@@ -112,7 +113,7 @@ function CoursePicker({
   return (
     <div className="space-y-2">
       <label className="input flex items-center gap-2">
-        <Search size={16} className="shrink-0 text-zinc-400" />
+        <Search size={16} strokeWidth={1.5} className="shrink-0 text-[#6e6e73] dark:text-[#98989f]" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -123,15 +124,15 @@ function CoursePicker({
         />
       </label>
       {results.length > 0 && (
-        <ul className="max-h-72 overflow-y-auto rounded-2xl border border-zinc-200 dark:border-zinc-700">
+        <ul className="max-h-72 overflow-y-auto rounded-lg border border-black/[0.08] dark:border-white/[0.08]">
           {results.map((c) => (
             <li key={c.id}>
               <button
                 type="button"
                 onClick={() => onChange(c)}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors duration-150 ease-out hover:bg-[#f2f2f7] dark:hover:bg-[#2c2c2e]"
               >
-                <span className="w-[84px] shrink-0 font-semibold tabular-nums">{c.code}</span>
+                <span className="w-[96px] shrink-0"><CourseCode code={c.code} /></span>
                 <span className="truncate">{c.name}</span>
               </button>
             </li>
@@ -226,7 +227,7 @@ export default function UploadForm({
   if (done) {
     return (
       <section className="card space-y-3 text-center">
-        <p className="text-lg font-semibold">Uploaded — thank you!</p>
+        <p className="text-lg font-medium">Uploaded for review</p>
         <p className="text-sm muted">
           A moderator will review it soon. Once it&apos;s approved you get +{APPROVAL_REWARD} credits (+
           {FIRST_UPLOAD_BONUS} more if it&apos;s your first), then +{uploaderShare()} every time someone downloads it.
@@ -292,9 +293,9 @@ export default function UploadForm({
         <span className="label">File</span>
         <label
           htmlFor="file"
-          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-200 px-4 py-8 text-center transition hover:border-blue-300 hover:bg-blue-50/40 dark:border-zinc-700 dark:hover:border-blue-800 dark:hover:bg-blue-950/20"
+          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-black/[0.16] px-4 py-8 text-center transition-colors duration-150 ease-out hover:border-accent/40 hover:bg-[#fbfbfd] dark:border-white/[0.16] dark:hover:border-accent-ink/40 dark:hover:bg-[#2c2c2e]"
         >
-          <UploadCloud size={24} className="text-zinc-400" />
+          <UploadCloud size={24} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
           {file ? (
             <span className="max-w-full truncate text-sm font-medium">{file.name}</span>
           ) : (
@@ -315,7 +316,7 @@ export default function UploadForm({
         />
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-r from-blue-100 to-pink-100 px-4 py-3 text-sm dark:from-zinc-800 dark:to-zinc-700">
+      <div className="rounded-[10px] bg-[#f2f2f7] px-4 py-3 text-sm dark:bg-[#2c2c2e]">
         <span className="font-medium">
           +{APPROVAL_REWARD} credits when approved, then +{uploaderShare()} every time someone downloads it.
         </span>

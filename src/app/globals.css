@@ -2,9 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ------------------------------------------------------------------ */
-/* Base                                                                */
-/* ------------------------------------------------------------------ */
+/*
+ * Raff design system — iOS-inspired.
+ * Grouped-list surfaces, frosted glass, soft pastel gradients as the brand,
+ * iOS system blue as the single accent, course codes as call-number tags.
+ * Cleaned up with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
 
 @layer base {
   html,
@@ -13,7 +16,8 @@
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-black dark:text-zinc-100;
+    @apply bg-[#f2f2f7] font-sans text-[15px] leading-[22px] text-black antialiased
+      dark:bg-black dark:text-white;
   }
 
   a {
@@ -22,150 +26,194 @@
   }
 
   ::selection {
-    @apply bg-blue-200 text-zinc-900 dark:bg-blue-800 dark:text-white;
+    @apply bg-accent/20;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent/50;
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Design system — shared building blocks used across every page.      */
-/* Keep visual tweaks here instead of repeating long class strings.    */
-/* ------------------------------------------------------------------ */
-
 @layer components {
-  /* Page container */
+  /* Page containers */
   .page {
-    @apply mx-auto w-full max-w-5xl space-y-6 px-4 py-6 md:px-6;
+    @apply mx-auto w-full max-w-5xl space-y-8 px-4 py-6 md:px-8 md:py-8;
   }
   .page-narrow {
-    @apply mx-auto w-full max-w-3xl space-y-6 px-4 py-6 md:px-6;
+    @apply mx-auto w-full max-w-3xl space-y-8 px-4 py-6 md:px-8 md:py-8;
   }
 
-  /* Surfaces */
+  /* Brand wash: the pastel gradient behind every page */
+  .brand-wash {
+    background:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(255, 179, 214, 0.45), transparent 60%),
+      radial-gradient(50rem 36rem at 95% 0%, rgba(160, 200, 255, 0.45), transparent 60%),
+      radial-gradient(60rem 40rem at 50% 110%, rgba(212, 190, 255, 0.35), transparent 60%);
+  }
+  .dark .brand-wash {
+    background:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(255, 105, 180, 0.12), transparent 60%),
+      radial-gradient(50rem 36rem at 95% 0%, rgba(10, 132, 255, 0.14), transparent 60%),
+      radial-gradient(60rem 40rem at 50% 110%, rgba(150, 110, 255, 0.10), transparent 60%);
+  }
+  /* The brand gradient itself (logo, wallet card, app-icon tiles) */
+  .brand-gradient {
+    background-image: linear-gradient(135deg, #ff6fb1 0%, #a77bff 50%, #4f8cff 100%);
+  }
+
+  /* iOS materials */
+  .glass {
+    @apply border border-white/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150
+      dark:border-white/10 dark:bg-[#1c1c1e]/70;
+  }
+
+  /* Surfaces: grouped-list cards */
   .card {
-    @apply rounded-3xl border border-zinc-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-xl
-      dark:border-zinc-800 dark:bg-zinc-900/70;
+    @apply rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]
+      dark:bg-[#1c1c1e] dark:shadow-none;
   }
   .card-hover {
-    @apply transition hover:-translate-y-0.5 hover:shadow-md;
+    @apply transition-[background-color,transform] duration-150 ease-out hover:bg-[#fbfbfd] active:scale-[0.99]
+      dark:hover:bg-[#232325];
   }
+  /* Page header: a soft gradient sheet */
   .card-hero {
-    @apply rounded-3xl border border-zinc-200/80 p-6 shadow-sm
-      bg-gradient-to-br from-blue-50 via-white to-pink-50
-      dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800;
+    @apply rounded-[28px] border border-white/70 bg-gradient-to-br from-[#fff0f7] via-white to-[#eef4ff] p-6
+      shadow-[0_8px_24px_rgba(0,0,0,0.04)] md:p-8
+      dark:border-white/10 dark:from-[#241a22] dark:via-[#1c1c1e] dark:to-[#18202e] dark:shadow-none;
   }
-  .glass {
-    @apply border border-white/40 bg-white/55 backdrop-blur-xl
-      dark:border-zinc-800 dark:bg-zinc-900/55;
+  .surface-raised {
+    @apply bg-[#f2f2f7] dark:bg-[#2c2c2e];
+  }
+  .hairline {
+    @apply border-black/[0.06] dark:border-white/[0.08];
   }
 
-  /* Typography */
+  /* Type: SF, hierarchy from size and color */
   .h1 {
-    @apply text-3xl font-semibold tracking-tight;
+    @apply font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.01em] md:text-[32px];
   }
   .h2 {
-    @apply text-lg font-semibold tracking-tight;
+    @apply font-display text-[20px] font-semibold leading-7 tracking-[-0.01em];
   }
   .muted {
-    @apply text-zinc-500 dark:text-zinc-400;
+    @apply text-[#6e6e73] dark:text-[#98989f];
   }
   .prose-body {
-    @apply text-zinc-600 dark:text-zinc-300;
+    @apply text-[#3c3c43] dark:text-[#d1d1d6];
   }
 
-  /* Buttons */
+  /* Signature: course codes as call-number tags */
+  .code-tag {
+    @apply inline-flex items-center rounded-md bg-accent/10 px-1.5 font-mono text-[13px] font-medium
+      tabular-nums leading-6 text-accent dark:bg-accent-ink/15 dark:text-accent-ink;
+  }
+  .code-tag-lg {
+    @apply code-tag rounded-lg px-2 text-sm leading-7;
+  }
+
+  /* Buttons: capsules, like the App Store */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2
-      text-sm font-medium transition
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300
-      disabled:cursor-not-allowed disabled:opacity-50
-      dark:focus-visible:ring-blue-800;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4
+      text-[15px] font-semibold transition-[color,background-color,transform,opacity] duration-150 ease-out
+      active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-zinc-900 text-white hover:bg-zinc-800
-      dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200;
+    @apply btn bg-accent text-white hover:bg-accent-hover dark:bg-accent-ink dark:hover:bg-accent;
   }
   .btn-secondary {
-    @apply btn border border-zinc-200 bg-white/70 hover:bg-zinc-50
-      dark:border-zinc-700 dark:bg-zinc-900/60 dark:hover:bg-zinc-800;
+    @apply btn bg-black/[0.05] text-accent hover:bg-black/[0.08]
+      dark:bg-white/[0.1] dark:text-accent-ink dark:hover:bg-white/[0.14];
   }
   .btn-ghost {
-    @apply btn text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900
-      dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white;
+    @apply btn font-medium text-accent hover:bg-accent/[0.08] dark:text-accent-ink dark:hover:bg-accent-ink/[0.12];
   }
   .btn-danger {
-    @apply btn border border-rose-300 text-rose-600 hover:bg-rose-50
-      dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/30;
+    @apply btn bg-[#ff3b30]/10 text-[#ff3b30] hover:bg-[#ff3b30]/[0.15] dark:bg-[#ff453a]/15 dark:text-[#ff453a];
   }
   .btn-lg {
-    @apply py-3 text-base;
+    @apply h-12 text-[17px];
   }
 
-  /* Pills / segmented controls */
+  /* Filter chips and segmented controls */
   .pill {
-    @apply whitespace-nowrap rounded-full border border-zinc-300 px-4 py-2 text-sm transition
-      hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800;
+    @apply h-8 whitespace-nowrap rounded-full bg-white px-3.5 text-sm font-medium leading-8 text-black
+      shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 ease-out hover:bg-[#fbfbfd]
+      dark:bg-[#1c1c1e] dark:text-white dark:hover:bg-[#232325];
   }
   .pill-active {
-    @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-900
-      dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-white;
+    @apply bg-accent text-white hover:bg-accent dark:bg-accent-ink dark:text-white dark:hover:bg-accent-ink;
   }
   .segmented {
-    @apply grid grid-cols-2 gap-1 rounded-2xl border border-zinc-200 bg-white p-1
-      dark:border-zinc-800 dark:bg-zinc-900;
+    @apply grid grid-cols-2 gap-0.5 rounded-[10px] bg-[#767680]/[0.12] p-0.5 dark:bg-[#767680]/[0.24];
   }
   .segment {
-    @apply rounded-xl py-2 text-sm font-medium text-zinc-600 transition dark:text-zinc-300;
+    @apply h-8 rounded-lg text-sm font-medium text-black transition-colors duration-150 ease-out dark:text-white;
   }
   .segment-active {
-    @apply bg-zinc-900 text-white dark:bg-white dark:text-zinc-900;
+    @apply bg-white shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)] dark:bg-[#636366];
   }
 
   /* Form fields */
   .input {
-    @apply w-full min-w-0 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900
-      outline-none transition placeholder:text-zinc-400
-      focus:border-blue-300 focus:ring-2 focus:ring-blue-100
-      dark:border-zinc-700 dark:bg-zinc-900 dark:text-white
-      dark:focus:border-blue-700 dark:focus:ring-blue-900/50;
+    @apply h-11 w-full min-w-0 rounded-xl border-0 bg-[#767680]/[0.12] px-3.5 text-[16px] text-black
+      outline-none transition-[box-shadow,background-color] duration-150 ease-out placeholder:text-[#8e8e93]
+      focus:bg-white focus:ring-2 focus:ring-accent/50
+      dark:bg-[#767680]/[0.24] dark:text-white dark:placeholder:text-[#8e8e93] dark:focus:bg-[#1c1c1e];
+  }
+  textarea.input {
+    @apply h-auto py-3;
   }
   .label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400;
+    @apply mb-1.5 block text-[13px] font-medium text-[#6e6e73] dark:text-[#98989f];
   }
 
-  /* Badges */
+  /* Tags and counts */
   .badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium;
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5;
   }
   .badge-neutral {
-    @apply badge bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300;
+    @apply badge bg-[#767680]/[0.12] text-[#3c3c43] dark:bg-[#767680]/[0.24] dark:text-[#d1d1d6];
   }
   .badge-success {
-    @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300;
+    @apply badge bg-[#34c759]/15 text-[#248a3d] dark:bg-[#30d158]/20 dark:text-[#30d158];
   }
   .badge-warning {
-    @apply badge bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300;
+    @apply badge bg-[#ff9500]/15 text-[#c93400] dark:bg-[#ff9f0a]/20 dark:text-[#ff9f0a];
   }
   .badge-danger {
-    @apply badge bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300;
+    @apply badge bg-[#ff3b30]/[0.12] text-[#d70015] dark:bg-[#ff453a]/20 dark:text-[#ff453a];
+  }
+  .count {
+    @apply text-[13px] tabular-nums text-[#6e6e73] dark:text-[#98989f];
+  }
+
+  /* App-icon tile (colleges, empty states) */
+  .app-icon {
+    @apply brand-gradient grid shrink-0 place-items-center rounded-[22%] text-white shadow-[0_2px_6px_rgba(79,140,255,0.25)];
+  }
+
+  /* Wallet-pass style card: the credit balance */
+  .wallet-card {
+    @apply brand-gradient relative overflow-hidden rounded-[22px] p-5 text-white shadow-[0_10px_30px_rgba(120,100,255,0.25)];
   }
 
   /* Inline notices */
   .notice {
-    @apply break-words rounded-2xl bg-zinc-100 px-4 py-3 text-sm text-zinc-700
-      dark:bg-zinc-800 dark:text-zinc-200;
+    @apply break-words rounded-2xl bg-white px-4 py-3 text-sm text-[#3c3c43] dark:bg-[#1c1c1e] dark:text-[#d1d1d6];
   }
   .notice-success {
-    @apply notice bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200;
+    @apply notice bg-[#34c759]/10 text-[#248a3d] dark:bg-[#30d158]/15 dark:text-[#30d158];
   }
   .notice-error {
-    @apply notice bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200;
+    @apply notice bg-[#ff3b30]/10 text-[#d70015] dark:bg-[#ff453a]/15 dark:text-[#ff453a];
   }
 }
 
-/* Native selects pick up the same look as inputs */
+/* Native selects match inputs */
 select {
-  @apply input appearance-none bg-[length:16px] bg-[right_0.9rem_center] bg-no-repeat pr-10;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2371717a' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  @apply input appearance-none bg-[length:16px] bg-[right_0.875rem_center] bg-no-repeat pr-10;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238e8e93' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* Hide scrollbar but keep scrolling */
@@ -176,4 +224,13 @@ select {
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

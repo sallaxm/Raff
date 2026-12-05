@@ -68,36 +68,39 @@ export default async function CreditsPage() {
 
   return (
     <main className="page-narrow">
-      <section className="card-hero">
-        <p className="text-sm muted">Available balance</p>
-        <p className="mt-1 text-5xl font-semibold tracking-tight">{balance}</p>
-        <p className="mt-3 flex items-center gap-2 text-sm muted">
-          <CalendarClock size={16} className="shrink-0" />
+      <section className="wallet-card max-w-md p-6">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-white/90">Raff credits</span>
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">Weekly</span>
+        </div>
+        <p className="mt-8 font-display text-[56px] font-semibold leading-none tabular-nums tracking-[-0.03em]">{balance}</p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-white/85">
+          <CalendarClock size={16} strokeWidth={1.75} className="shrink-0" />
           {balance < WEEKLY_ALLOWANCE
-            ? `Refills to ${WEEKLY_ALLOWANCE} ${refillLabel()}.`
-            : `Free credits refill to ${WEEKLY_ALLOWANCE} every Sunday. Credits you earn above that are yours to keep.`}
+            ? `Refills to ${WEEKLY_ALLOWANCE} ${refillLabel()}`
+            : `Refills to ${WEEKLY_ALLOWANCE} every Sunday · earned credits are yours to keep`}
         </p>
       </section>
 
       <section className="card space-y-4">
         <h2 className="h2">How credits work</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-            <CalendarClock size={18} className="text-blue-600 dark:text-blue-400" />
-            <div className="mt-2 font-semibold">{WEEKLY_ALLOWANCE} free every week</div>
+          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
+            <CalendarClock size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
+            <div className="mt-2 font-medium">{WEEKLY_ALLOWANCE} free every week</div>
             <p className="mt-1 text-sm muted">
               Every Sunday your balance is topped back up to {WEEKLY_ALLOWANCE} — enough for{" "}
               {WEEKLY_ALLOWANCE / DEFAULT_DOWNLOAD_COST} files.
             </p>
           </div>
-          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-            <Download size={18} className="text-blue-600 dark:text-blue-400" />
-            <div className="mt-2 font-semibold">{DEFAULT_DOWNLOAD_COST} credits per file</div>
+          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
+            <Download size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
+            <div className="mt-2 font-medium">{DEFAULT_DOWNLOAD_COST} credits per file</div>
             <p className="mt-1 text-sm muted">You pay once; opening it again later is free.</p>
           </div>
-          <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-            <Upload size={18} className="text-blue-600 dark:text-blue-400" />
-            <div className="mt-2 font-semibold">Upload to earn more</div>
+          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
+            <Upload size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
+            <div className="mt-2 font-medium">Upload to earn more</div>
             <p className="mt-1 text-sm muted">
               +{APPROVAL_REWARD} when approved (+{FIRST_UPLOAD_BONUS} on your first), then +{uploaderShare()} every
               time someone downloads it. Earned credits never reset.
@@ -105,7 +108,7 @@ export default async function CreditsPage() {
           </div>
         </div>
         <Link href="/upload" className="btn-primary">
-          <Upload size={16} /> Upload a file
+          <Upload size={16} strokeWidth={1.5} /> Upload a file
         </Link>
       </section>
 
@@ -117,7 +120,7 @@ export default async function CreditsPage() {
         {rows.length === 0 ? (
           <p className="card text-sm muted">No transactions yet.</p>
         ) : (
-          <ul className="card divide-y divide-zinc-100 p-0 dark:divide-zinc-800">
+          <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
             {rows.map((tx) => {
               const positive = tx.amount > 0;
               const detail = txDetail(tx);
@@ -125,13 +128,11 @@ export default async function CreditsPage() {
                 <li key={tx.id} className="flex items-center gap-3 px-5 py-4">
                   <span
                     className={cn(
-                      "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-                      positive
-                        ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        : "bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300"
+                      "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#f2f2f7] dark:bg-[#2c2c2e]",
+                      positive ? "text-[#248a3d] dark:text-[#30d158]" : "text-[#6e6e73] dark:text-[#98989f]"
                     )}
                   >
-                    {positive ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
+                    {positive ? <ArrowDownLeft size={16} strokeWidth={1.5} /> : <ArrowUpRight size={16} strokeWidth={1.5} />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{KIND_LABELS[tx.kind] ?? tx.kind}</p>
@@ -146,8 +147,8 @@ export default async function CreditsPage() {
                   </div>
                   <span
                     className={cn(
-                      "shrink-0 font-semibold tabular-nums",
-                      positive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
+                      "shrink-0 font-medium tabular-nums",
+                      positive ? "text-[#248a3d] dark:text-[#30d158]" : "text-[#3c3c43] dark:text-[#aeaeb2]"
                     )}
                   >
                     {positive ? "+" : ""}
