@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PricingTable from "@/components/course/PricingTable";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -66,22 +67,26 @@ export default function AboutPage() {
             topped back up to 10.
           </li>
           <li>
-            • A file costs <strong>2 credits</strong>. You only pay once — re-opening it is free.
-            Moderators may price exceptional material higher.
+            • A file costs <strong>2 to 5 credits depending on its length</strong>. You only pay
+            once, and re-opening it is free.
           </li>
           <li>
-            • When a moderator approves your upload you get <strong>+2 credits</strong>, and your
-            first approved upload earns a <strong>+10 bonus</strong>.
+            • Every time someone downloads your file, <strong>you earn about half its price</strong>.
+            Good uploads keep paying.
           </li>
           <li>
-            • Every time someone downloads your file, <strong>you earn half the price</strong> (1
-            credit for a normal file). Good uploads keep paying.
+            • When a moderator approves your upload you earn its price, <strong>doubled for your own
+            notes, summaries, cheat sheets and labs</strong>, plus a <strong>+10 bonus</strong> on
+            your first approved upload.
           </li>
           <li>
-            • Credits you earn above 10 are <strong>never reset</strong> — sharing is how you get
-            more than 5 files a week.
+            • Credits you earn above 10 are <strong>never reset</strong>, so sharing is how you get
+            more files each week.
           </li>
         </ul>
+        <div className="mt-4">
+          <PricingTable />
+        </div>
         <p className="mt-3 text-sm prose-body">
           You can see every credit you’ve earned or spent on the{" "}
           <Link href="/credits" className="underline underline-offset-4">

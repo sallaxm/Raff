@@ -2,8 +2,8 @@
 
 Ledger-backed credits in Supabase. Every balance change happens inside a
 `security definer` function and is logged in `credit_transactions`.
-Rules live in `supabase/migrations/*_052_credit_economy_v2.sql` and
-`*_053_weekly_credit_refill.sql`; the UI mirrors
+Rules live in `supabase/migrations/*_053_weekly_credit_refill.sql` and
+`*_054_effort_based_pricing.sql`; the UI mirrors
 them in `src/lib/credits.ts`.
 
 ## Rules
@@ -12,13 +12,23 @@ them in `src/lib/credits.ts`.
 | --- | --- | --- |
 | Sign up | +10 | `STARTER` |
 | Every Sunday 00:00 (Qatar) | balance topped back **up to** 10 (no change if already ≥ 10) | `WEEKLY_REFILL` |
-| Download a file (once per file; re-opening is free) | −2 (or the moderator's price) | `DOWNLOAD` |
-| Someone downloads your file | +half the price, min 1 (normally +1) | `UPLOAD_EARNING` |
-| Moderator approves your upload | +2 (× quality multiplier, or an exact override) | `UPLOAD_REWARD` |
+| Download a file (once per file; re-opening is free) | −2 to −5 by length (or the moderator's price) | `DOWNLOAD` |
+| Someone downloads your file | +half the price, rounded up | `UPLOAD_EARNING` |
+| Moderator approves your upload | +the price, doubled for Notes/Summary/Cheat Sheet/Lab (× quality multiplier, or an exact override) | `UPLOAD_REWARD` |
 | First approved upload | +10 one-time bonus (included in `UPLOAD_REWARD`) | `UPLOAD_REWARD` |
 
-At the default price each download moves 1 credit to the uploader and removes 1,
-so credits circulate without inflating. New credits come only from the weekly
+### Price by length
+
+| File length | Price | Uploader per download | Approval (other / original work) |
+| --- | --- | --- | --- |
+| 1–4 pages | 2 | +1 | +2 / +4 |
+| 5–14 pages | 3 | +2 | +3 / +6 |
+| 15–39 pages | 4 | +2 | +4 / +8 |
+| 40+ pages | 5 | +3 | +5 / +10 |
+
+Longer files take more effort, so they cost more and pay their uploader more, and
+writing your own notes earns double on approval. Each download moves about half
+the price to the uploader and removes the rest, so credits circulate without inflating. New credits come only from the weekly
 refill, signup and approvals. The refill tops up rather than adds, so unused
 free credits don't pile up and throwaway accounts can't stockpile them; credits
 earned above 10 are never reset. There are no paid credits.
@@ -43,9 +53,9 @@ cheapest way to download. See migration 052 for details.
 
 ## Functions
 
-- `calculate_download_cost(pages)` — flat 2 (argument kept for compatibility).
-- `calculate_uploader_share(cost)` — `max(1, floor(cost / 2))`, 0 for free files.
-- `calculate_upload_reward(cost)` — 2.
+- `calculate_download_cost(pages)` — 2 / 3 / 4 / 5 for 1–4 / 5–14 / 15–39 / 40+ pages.
+- `calculate_uploader_share(cost)` — `ceil(cost / 2)`, 0 for free files.
+- `calculate_upload_reward(cost)` — the price; `approve_resource` doubles it when `is_original_work(type)`.
 - `approve_resource(id)` / `approve_resource_with_reward(id, override)` — moderator
   approval; applies `reward_override` or `quality_multiplier`, plus first-upload bonus.
 - `spend_credits_and_log_download(id)` — charges the stored `resources.cost`,

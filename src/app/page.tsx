@@ -80,7 +80,7 @@ export default async function HomePage() {
             {user ? credits : 10}
           </div>
           <div className="mt-2 text-sm text-white/85">
-            {user ? "Refills to 10 every Sunday" : "Free every week · 2 per file"}
+            {user ? "Refills to 10 every Sunday" : "Free every week · from 2 per file"}
           </div>
         </Link>
       </section>

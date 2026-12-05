@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, Download, Upload } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, Upload } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/format";
-import {
-  APPROVAL_REWARD,
-  DEFAULT_DOWNLOAD_COST,
-  FIRST_UPLOAD_BONUS,
-  WEEKLY_ALLOWANCE,
-  refillLabel,
-  uploaderShare,
-} from "@/lib/credits";
+import { FIRST_UPLOAD_BONUS, WEEKLY_ALLOWANCE, refillLabel } from "@/lib/credits";
+import PricingTable from "@/components/course/PricingTable";
 
 export const metadata: Metadata = { title: "Credits" };
 
@@ -84,29 +78,21 @@ export default async function CreditsPage() {
 
       <section className="card space-y-4">
         <h2 className="h2">How credits work</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
-            <CalendarClock size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
-            <div className="mt-2 font-medium">{WEEKLY_ALLOWANCE} free every week</div>
-            <p className="mt-1 text-sm muted">
-              Every Sunday your balance is topped back up to {WEEKLY_ALLOWANCE} — enough for{" "}
-              {WEEKLY_ALLOWANCE / DEFAULT_DOWNLOAD_COST} files.
-            </p>
-          </div>
-          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
-            <Download size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
-            <div className="mt-2 font-medium">{DEFAULT_DOWNLOAD_COST} credits per file</div>
-            <p className="mt-1 text-sm muted">You pay once; opening it again later is free.</p>
-          </div>
-          <div className="rounded-lg bg-[#f2f2f7] p-4 dark:bg-[#2c2c2e]">
-            <Upload size={18} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
-            <div className="mt-2 font-medium">Upload to earn more</div>
-            <p className="mt-1 text-sm muted">
-              +{APPROVAL_REWARD} when approved (+{FIRST_UPLOAD_BONUS} on your first), then +{uploaderShare()} every
-              time someone downloads it. Earned credits never reset.
-            </p>
-          </div>
-        </div>
+        <ul className="space-y-1.5 text-sm prose-body">
+          <li>
+            • <strong>{WEEKLY_ALLOWANCE} free credits every week.</strong> Every Sunday your balance is topped back up
+            to {WEEKLY_ALLOWANCE}.
+          </li>
+          <li>
+            • <strong>Longer files cost more and earn more.</strong> You pay once per file, and re-opening it is free.
+          </li>
+          <li>
+            • <strong>Your own notes, summaries, cheat sheets and labs earn double</strong> when approved, plus +
+            {FIRST_UPLOAD_BONUS} on your first approved upload.
+          </li>
+          <li>• Credits you earn above {WEEKLY_ALLOWANCE} never reset.</li>
+        </ul>
+        <PricingTable />
         <Link href="/upload" className="btn-primary">
           <Upload size={16} strokeWidth={1.5} /> Upload a file
         </Link>

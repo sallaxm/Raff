@@ -6,7 +6,7 @@ import { PDFDocument } from "pdf-lib";
 import { BookOpen, Search, UploadCloud, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import CourseCode from "@/components/course/CourseCode";
-import { APPROVAL_REWARD, downloadCost, FIRST_UPLOAD_BONUS, uploaderShare } from "@/lib/credits";
+import { approvalReward, downloadCost, FIRST_UPLOAD_BONUS, isOriginalWork, plural, uploaderShare } from "@/lib/credits";
 import { cn } from "@/lib/format";
 
 export type CourseOption = { id: string; code: string; name: string; institution_id: string };
@@ -166,7 +166,13 @@ export default function UploadForm({
   const [detectedPages, setDetectedPages] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [done, setDone] = useState<{ courseId: string | null } | null>(null);
+  const [done, setDone] = useState<{ courseId: string | null; reward: number; share: number } | null>(null);
+
+  // Live estimate: price follows length, approval pays double for original work
+  const pages = detectedPages ?? 1;
+  const price = downloadCost(pages);
+  const reward = approvalReward(price, type);
+  const share = uploaderShare(price);
 
   useEffect(() => {
     let cancelled = false;
@@ -196,7 +202,7 @@ export default function UploadForm({
       if (uploadError) return fail(uploadError.message);
 
       const pageCount = detectedPages ?? 1;
-      const cost = downloadCost(); // the database recomputes this too
+      const cost = downloadCost(pageCount); // the database recomputes this too
 
       const { error: insertError } = await supabase.from("resources").insert({
         institution_id: target === "course" ? course!.institution_id : program!.institution_id,
@@ -216,7 +222,7 @@ export default function UploadForm({
         return fail(insertError.message);
       }
 
-      setDone({ courseId: target === "course" ? course!.id : null });
+      setDone({ courseId: target === "course" ? course!.id : null, reward: approvalReward(cost, type), share: uploaderShare(cost) });
       setTitle("");
       setFile(null);
     } finally {
@@ -229,8 +235,8 @@ export default function UploadForm({
       <section className="card space-y-3 text-center">
         <p className="text-lg font-medium">Uploaded for review</p>
         <p className="text-sm muted">
-          A moderator will review it soon. Once it&apos;s approved you get +{APPROVAL_REWARD} credits (+
-          {FIRST_UPLOAD_BONUS} more if it&apos;s your first), then +{uploaderShare()} every time someone downloads it.
+          A moderator will review it soon. Once it&apos;s approved you get +{done.reward} credits (+
+          {FIRST_UPLOAD_BONUS} more if it&apos;s your first), then +{done.share} every time someone downloads it.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => setDone(null)} className="btn-primary">
@@ -317,10 +323,22 @@ export default function UploadForm({
       </div>
 
       <div className="rounded-[10px] bg-[#f2f2f7] px-4 py-3 text-sm dark:bg-[#2c2c2e]">
-        <span className="font-medium">
-          +{APPROVAL_REWARD} credits when approved, then +{uploaderShare()} every time someone downloads it.
-        </span>
-        <span className="opacity-70"> Your first approved upload also earns a +{FIRST_UPLOAD_BONUS} bonus.</span>
+        {file ? (
+          <>
+            <div className="font-medium">
+              You earn +{reward} when approved, then +{share} every time someone downloads it
+            </div>
+            <div className="mt-1 muted">
+              {plural(pages, "page")} {detectedPages == null ? "(couldn’t count, a moderator will check)" : ""} · costs{" "}
+              {plural(price, "credit")} to download
+              {isOriginalWork(type) ? " · double reward for your own notes" : ""} · +{FIRST_UPLOAD_BONUS} bonus on your first approved upload
+            </div>
+          </>
+        ) : (
+          <span className="muted">
+            Longer files earn more, and your own notes, summaries, cheat sheets and labs earn double
+          </span>
+        )}
       </div>
 
       {msg && <p className={msg.ok ? "notice-success" : "notice-error"}>{msg.text}</p>}

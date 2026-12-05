@@ -1,6 +1,6 @@
 /**
  * Client-side mirrors of the credit rules in Postgres
- * (see supabase/migrations/*_052_credit_economy_v2.sql and *_053_weekly_credit_refill.sql). The database is the
+ * (see supabase/migrations/*_053_weekly_credit_refill.sql and *_054_effort_based_pricing.sql). The database is the
  * source of truth — these are only for showing numbers in the UI.
  */
 
@@ -8,21 +8,43 @@
 export const WEEKLY_ALLOWANCE = 10;
 /** Credits every new account starts with. */
 export const STARTER_CREDITS = WEEKLY_ALLOWANCE;
-/** Default price of a file (moderators can override per file). */
-export const DEFAULT_DOWNLOAD_COST = 2;
-/** Paid to the uploader when a moderator approves their file. */
-export const APPROVAL_REWARD = 2;
 /** One-time bonus on a student's first approved upload. */
 export const FIRST_UPLOAD_BONUS = 10;
 
-/** Mirrors public.calculate_download_cost(): flat price per file, whatever its length. */
-export function downloadCost() {
-  return DEFAULT_DOWNLOAD_COST;
+/** Length tiers. Mirrors public.calculate_download_cost(pages). */
+export const PRICE_TIERS = [
+  { label: "1–4 pages", minPages: 1, price: 2 },
+  { label: "5–14 pages", minPages: 5, price: 3 },
+  { label: "15–39 pages", minPages: 15, price: 4 },
+  { label: "40+ pages", minPages: 40, price: 5 },
+] as const;
+
+/** Types students write themselves; approval pays double. Mirrors public.is_original_work(). */
+export const ORIGINAL_WORK_TYPES = ["Notes", "Summary", "Cheat Sheet", "Lab"];
+
+/** Cheapest price (a short file). */
+export const MIN_DOWNLOAD_COST = PRICE_TIERS[0].price;
+
+/** Mirrors public.calculate_download_cost(pages). */
+export function downloadCost(pages?: number | null) {
+  const p = Math.max(pages ?? 1, 1);
+  let price: number = PRICE_TIERS[0].price;
+  for (const tier of PRICE_TIERS) if (p >= tier.minPages) price = tier.price;
+  return price;
 }
 
-/** Mirrors public.calculate_uploader_share(cost): earned per download. */
-export function uploaderShare(cost: number = DEFAULT_DOWNLOAD_COST) {
-  return cost <= 0 ? 0 : Math.max(1, Math.floor(cost * 0.5));
+/** Mirrors public.calculate_uploader_share(cost): half the price, rounded up. */
+export function uploaderShare(cost: number) {
+  return cost <= 0 ? 0 : Math.ceil(cost / 2);
+}
+
+export function isOriginalWork(type: string) {
+  return ORIGINAL_WORK_TYPES.includes(type);
+}
+
+/** Approval reward before moderator multiplier/override: the price, doubled for original work. */
+export function approvalReward(cost: number, type: string) {
+  return cost * (isOriginalWork(type) ? 2 : 1);
 }
 
 export function plural(n: number, word: string) {

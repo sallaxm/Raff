@@ -152,7 +152,7 @@ export default async function CoursePage({ params, searchParams }: Params) {
             ))}
           </ul>
           <p className="text-xs muted">
-            You pay once per file and re-opening is free. Half of what you pay goes to the student who shared it.
+            You pay once per file, by length, and re-opening is free. About half goes to the student who shared it.
             Free credits refill every Sunday;{" "}
             <Link href={`/upload?course=${course.id}`} className="underline underline-offset-4">
               upload
