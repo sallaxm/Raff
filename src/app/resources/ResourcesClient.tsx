@@ -7,6 +7,8 @@ import { Download, FileText, Loader2, Search, Trash2, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { one } from "@/lib/format";
 import { plural } from "@/lib/credits";
+import { RESOURCE_TYPES } from "@/lib/resourceTypes";
+import ReportButton from "@/components/course/ReportButton";
 
 type SortKey = "newest" | "cheapest" | "expensive";
 
@@ -26,7 +28,7 @@ type ResourceItem = Omit<ResourceRow, "courses"> & { course: Course | null };
 
 type Notice = { kind: "info" | "error" | "credits"; text: string } | null;
 
-const TYPES = ["Past Paper", "Notes", "Assignment", "Lab", "Cheat Sheet", "Summary", "Other"];
+const TYPES = RESOURCE_TYPES;
 
 const SORTS: Record<SortKey, { column: "created_at" | "cost"; ascending: boolean }> = {
   newest: { column: "created_at", ascending: false },
@@ -295,6 +297,9 @@ export default function ResourcesClient() {
                     <Trash2 size={14} strokeWidth={1.5} />
                   </button>
                 )}
+                <div className="self-end">
+                  <ReportButton resourceId={r.id} title={r.title} />
+                </div>
               </div>
             </div>
           ))}

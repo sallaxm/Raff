@@ -6,12 +6,14 @@ import type { User } from "@supabase/supabase-js";
 import { BookOpen, Coins, Download, GraduationCap, LogOut } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { cn, one } from "@/lib/format";
+import { track } from "@vercel/analytics";
 
 type Upload = {
   id: string;
   title: string;
   status: "approved" | "pending" | "rejected" | string;
   rejected_reason: string | null;
+  hidden_reason?: string | null;
 };
 
 type LibraryResource = { id: string; title: string; type: string };
@@ -28,6 +30,7 @@ const STATUS_BADGE: Record<string, string> = {
   approved: "badge-success",
   pending: "badge-warning",
   rejected: "badge-danger",
+  hidden: "badge-danger",
 };
 
 function siteBaseUrl() {
@@ -76,7 +79,10 @@ function AuthCard() {
     if (!data.user?.identities?.length) {
       return setMsg("This email is already registered. Try logging in or reset your password.");
     }
-    setMsg("Confirmation link sent — check your inbox (and spam), then log in.");
+    // Free-plan Vercel Analytics counts page views, so sign-ups show up as
+    // visits to /welcome. track() also records them if custom events are on.
+    track("Sign up");
+    window.location.assign("/welcome");
   }
 
   async function resetPassword() {
@@ -99,7 +105,7 @@ function AuthCard() {
           <p className="mt-1 text-sm muted">
             {mode === "login"
               ? "Log in with your email and password."
-              : "Sign up to start uploading and downloading resources. You get 10 free credits every week."}
+              : "Use your UDST email. You get 10 free credits every week to download notes and study guides."}
           </p>
         </div>
 
@@ -141,6 +147,20 @@ function AuthCard() {
         <button type="submit" disabled={busy} className="btn-primary btn-lg w-full">
           {busy ? "Working…" : mode === "login" ? "Log in" : "Create account"}
         </button>
+
+        {mode === "signup" && (
+          <p className="text-center text-xs muted">
+            By creating an account you agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-4">
+              Terms of Use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-4">
+              Privacy
+            </Link>{" "}
+            notice. Credits have no cash value.
+          </p>
+        )}
 
         {mode === "login" && (
           <button
@@ -248,7 +268,7 @@ export default function ProfilePage() {
       supabase.from("profiles").select("credits, majors ( id, name )").eq("id", uid).maybeSingle(),
       supabase
         .from("resources")
-        .select("id, title, status, rejected_reason")
+        .select("id, title, status, rejected_reason, hidden_reason")
         .eq("uploader_id", uid)
         .order("created_at", { ascending: false }),
       supabase
@@ -437,6 +457,15 @@ export default function ProfilePage() {
                 )}
                 {u.status === "rejected" && u.rejected_reason && (
                   <p className="mt-1 text-xs text-[#ff3b30] dark:text-[#ff453a]">Reason: {u.rejected_reason}</p>
+                )}
+                {u.status === "hidden" && (
+                  <p className="mt-1 text-xs text-[#ff3b30] dark:text-[#ff453a]">
+                    Taken down after a report{u.hidden_reason ? ` (${u.hidden_reason})` : ""}. See the{" "}
+                    <Link href="/terms#takedown" className="underline underline-offset-2">
+                      takedown process
+                    </Link>
+                    .
+                  </p>
                 )}
               </li>
             ))}

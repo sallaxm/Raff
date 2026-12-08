@@ -16,15 +16,18 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
   const admin = supabaseAdmin();
 
-  const { data: resource } = await admin
-    .from("resources")
-    .select("id, storage_path, status")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: resource }, { data: profile }] = await Promise.all([
+    admin.from("resources").select("id, storage_path, status").eq("id", id).maybeSingle(),
+    admin.from("profiles").select("banned").eq("id", auth.user.id).maybeSingle(),
+  ]);
 
+  if (profile?.banned) {
+    return NextResponse.json({ error: "This account is suspended" }, { status: 403 });
+  }
   if (!resource) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // Pending, rejected and hidden (taken down) files are never served.
   if (resource.status !== "approved") {
-    return NextResponse.json({ error: "Not approved" }, { status: 403 });
+    return NextResponse.json({ error: "This file is no longer available" }, { status: 403 });
   }
 
   const { data: download } = await admin

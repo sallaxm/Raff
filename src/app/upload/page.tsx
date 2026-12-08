@@ -25,9 +25,14 @@ export default async function UploadPage({ searchParams }: { searchParams: Promi
       <section className="card-hero">
         <h1 className="h1">Upload a file</h1>
         <p className="mt-1 text-sm muted">
-          Share notes or past papers for a course and earn credits once a moderator approves them.{" "}
+          Share notes, study guides or worked examples you made yourself. You earn credits once a
+          moderator approves them. Only upload your own work or material you have permission to share. Read the{" "}
           <Link href="/guidelines" className="underline underline-offset-4">
-            Read the guidelines
+            guidelines
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms of Use
           </Link>
           .
         </p>

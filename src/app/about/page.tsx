@@ -1,20 +1,21 @@
 import Link from "next/link";
+import PricingTable from "@/components/course/PricingTable";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "How Raff works: share study material, earn credits, download what you need.",
+  description: "How Raff works: share your own notes, study guides and worked examples, earn credits, and download what you need.",
 };
 
 
 const steps = [
   {
     title: "Upload",
-    body: "Share your own notes, graded assignments, lab reports or study guides, filed under the right course.",
+    body: "Share notes, study guides and worked examples you wrote yourself, filed under the right course.",
   },
   {
     title: "Get reviewed",
-    body: "A moderator checks every upload against the guidelines before it goes public.",
+    body: "A moderator checks every upload against the guidelines before it goes public. Anyone can report a file later.",
   },
   {
     title: "Earn credits",
@@ -32,9 +33,9 @@ export default function AboutPage() {
       <div className="card">
         <h1 className="h1">About Raff</h1>
         <p className="mt-3 prose-body">
-          Raff is a student resource exchange, starting with UDST. Past papers, notes, labs and
-          assignments are organised by college, major and course, so you can find what you need for
-          the module you’re actually taking.
+          Raff is where UDST students share what they wrote while studying: lecture notes, study
+          guides, worked examples and summaries, organised by college, major and course, so you can
+          find help for the module you’re actually taking.
         </p>
         <p className="mt-3 prose-body">
           It runs on a simple idea: students who share good material should get something back.
@@ -66,22 +67,26 @@ export default function AboutPage() {
             topped back up to 10.
           </li>
           <li>
-            • A file costs <strong>2 credits</strong>. You only pay once — re-opening it is free.
-            Moderators may price exceptional material higher.
+            • A file costs <strong>2 to 5 credits depending on its length</strong>. You only pay
+            once, and re-opening it is free.
           </li>
           <li>
-            • When a moderator approves your upload you get <strong>+2 credits</strong>, and your
-            first approved upload earns a <strong>+10 bonus</strong>.
+            • Every time someone downloads your file, <strong>you earn about half its price</strong>.
+            Good uploads keep paying.
           </li>
           <li>
-            • Every time someone downloads your file, <strong>you earn half the price</strong> (1
-            credit for a normal file). Good uploads keep paying.
+            • When a moderator approves your upload you earn its price, <strong>doubled for your own
+            notes, study guides, worked examples, summaries and labs</strong>, plus a <strong>+10 bonus</strong> on
+            your first approved upload.
           </li>
           <li>
-            • Credits you earn above 10 are <strong>never reset</strong> — sharing is how you get
-            more than 5 files a week.
+            • Credits you earn above 10 are <strong>never reset</strong>, so sharing is how you get
+            more files each week.
           </li>
         </ul>
+        <div className="mt-4">
+          <PricingTable />
+        </div>
         <p className="mt-3 text-sm prose-body">
           You can see every credit you’ve earned or spent on the{" "}
           <Link href="/credits" className="underline underline-offset-4">
@@ -94,10 +99,16 @@ export default function AboutPage() {
       <div className="card">
         <h2 className="h2">Fair use</h2>
         <p className="mt-3 prose-body">
-          Raff is for studying, not cheating. Leaked exams, paid solutions, copyrighted textbooks
-          and instructor-only material aren’t allowed. Read the{" "}
+          Raff is for studying, not cheating. Every upload must be your own work or shared with
+          permission. Leaked exams, paid solutions, copyrighted textbooks and instructor-only
+          material aren’t allowed, and anything reported is reviewed and taken down if it breaks
+          the rules. Read the{" "}
           <Link href="/guidelines" className="underline underline-offset-4">
             upload guidelines
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms of Use
           </Link>{" "}
           before sharing anything. Uploads are limited to 10 per day and 50&nbsp;MB per file.
         </p>

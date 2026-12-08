@@ -3,6 +3,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const TITLE_MAX_LENGTH = 180;
+const RIGHTS_ERROR =
+  "Confirm this is your own work or that you have permission to share it, and that it isn't a leaked exam or paid solution.";
 const TYPE_MAX_LENGTH = 60;
 const EXT_PATTERN = /^[a-z0-9]{1,10}$/;
 // Keep in sync with ACCEPT in src/app/upload/page.tsx
@@ -21,13 +23,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { course_id, title, type, cost, ext } = body as {
+  const { course_id, title, type, cost, ext, rights_confirmed } = body as {
     course_id: string;
     title: string;
     type: string;
     cost: number;
     ext: string; // "pdf", "docx", etc
+    rights_confirmed?: boolean;
   };
+
+  if (rights_confirmed !== true) {
+    return NextResponse.json({ error: RIGHTS_ERROR }, { status: 400 });
+  }
 
   const cleanTitle = title?.trim();
   const cleanType = type?.trim();
@@ -86,6 +93,7 @@ export async function POST(request: NextRequest) {
     cost,
     status: "pending",
     storage_path,
+    rights_confirmed_at: new Date().toISOString(),
   });
 
   if (ins.error) {

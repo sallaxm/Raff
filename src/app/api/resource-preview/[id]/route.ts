@@ -5,7 +5,7 @@ import { getSessionUser, isModRole } from "@/lib/supabase/server";
 const PREVIEW_TTL_SECONDS = 60 * 10;
 
 /** Signed preview URL. Mods can preview anything; others only approved files. */
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
 
   const { user, role } = await getSessionUser();
@@ -32,6 +32,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
   if (error || !data?.signedUrl) {
     return NextResponse.json({ error: error?.message ?? "Signed URL failed" }, { status: 500 });
+  }
+
+  // ?redirect=1 sends the browser straight to the file (used by links on /mod).
+  if (new URL(req.url).searchParams.get("redirect") === "1") {
+    return NextResponse.redirect(data.signedUrl);
   }
 
   return NextResponse.json({ url: data.signedUrl });

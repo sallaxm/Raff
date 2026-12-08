@@ -15,6 +15,8 @@ type Body = {
   course_id?: string | null;
   major_id?: string | null;
   institution_id?: string; // default "udst"
+  /** The uploader ticked "my own work / permission to share / not a leaked exam or paid solution". */
+  rights_confirmed?: boolean;
 };
 
 function extOf(path: string) {
@@ -69,6 +71,13 @@ export async function POST(req: NextRequest) {
   const type = (body.type || "").trim();
   const mode = body.mode;
 
+  if (body.rights_confirmed !== true) {
+    return NextResponse.json(
+      { error: "Confirm this is your own work or that you have permission to share it, and that it isn't a leaked exam or paid solution." },
+      { status: 400 }
+    );
+  }
+
   if (!storage_path || !title || !type || (mode !== "course" && mode !== "major")) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   }
@@ -112,7 +121,7 @@ export async function POST(req: NextRequest) {
     page_count = 1; // fallback; mod can adjust later
   }
 
-  const cost = downloadCost(); // DB trigger recomputes (and applies mod overrides)
+  const cost = downloadCost(page_count); // DB trigger recomputes (and applies mod overrides)
 
   const { data: inserted, error: insErr } = await admin
     .from("resources")
@@ -127,6 +136,7 @@ export async function POST(req: NextRequest) {
       status: "pending",
       course_id,
       major_id,
+      rights_confirmed_at: new Date().toISOString(),
     })
     .select("id")
     .single();
