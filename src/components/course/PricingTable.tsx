@@ -21,7 +21,7 @@ export default function PricingTable() {
                 <td className="px-2 py-2.5 text-right font-semibold">{t.price}</td>
                 <td className="px-2 py-2.5 text-right">+{uploaderShare(t.price)}</td>
                 <td className="px-3 py-2.5 text-right sm:px-4">
-                  +{approvalReward(t.price, "Past Paper")} <span className="muted">/</span> +
+                  +{approvalReward(t.price, "Other")} <span className="muted">/</span> +
                   {approvalReward(t.price, "Notes")}
                 </td>
               </tr>

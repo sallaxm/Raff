@@ -3,11 +3,26 @@ import Brand from "@/components/Brand";
 import ThemeToggle, { themeInitScript } from "@/components/ThemeToggle";
 import SideNav from "@/app/_components/SideNav";
 import MobileHeader from "@/app/_components/MobileHeader";
+import SiteFooter from "@/app/_components/SiteFooter";
+import { Analytics } from "@vercel/analytics/next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Raff", template: "%s · Raff" },
-  description: "Past papers, notes and labs from UDST students, organised by course.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: `${SITE_NAME}: ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_QA",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { title: SITE_NAME, capable: true, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -40,8 +55,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="min-w-0 flex-1">
             <MobileHeader />
             {children}
+            <SiteFooter />
           </div>
         </div>
+        {/* Vercel Web Analytics: cookie-free page view counts. No other trackers. */}
+        <Analytics />
       </body>
     </html>
   );

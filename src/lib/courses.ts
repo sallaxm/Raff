@@ -4,15 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type CourseLite = { id: string; code: string; name: string; credits?: number | null };
 
-export const RESOURCE_TYPES = [
-  "Past Paper",
-  "Notes",
-  "Assignment",
-  "Lab",
-  "Cheat Sheet",
-  "Summary",
-  "Other",
-] as const;
+export { RESOURCE_TYPES } from "./resourceTypes";
 
 /** Approved-file counts for the given courses (missing = 0). */
 export async function getCourseCounts(supabase: SupabaseClient, courseIds: string[]) {

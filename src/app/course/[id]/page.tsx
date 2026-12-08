@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText, Upload } from "lucide-react";
+import { FileText, Sparkles, Upload } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
+import { getPublicCourse } from "@/lib/publicCourse";
 import { RESOURCE_TYPES } from "@/lib/courses";
 import { formatCode, one, timeAgo } from "@/lib/format";
-import { plural } from "@/lib/credits";
+import { FIRST_UPLOAD_BONUS, PRICE_TIERS, approvalReward, plural, uploaderShare } from "@/lib/credits";
 import DownloadButton from "@/components/course/DownloadButton";
+import ReportButton from "@/components/course/ReportButton";
 import PinButton from "@/components/course/PinButton";
 import CourseCode from "@/components/course/CourseCode";
 import TypeFilter from "./TypeFilter";
@@ -17,9 +19,22 @@ type Program = { id: string; name: string; short_name: string | null };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
-  const supabase = await supabaseServer();
-  const { data } = await supabase.from("courses").select("code, name").eq("id", id).maybeSingle();
-  return { title: data ? `${data.code} ${data.name}` : "Course" };
+  const course = await getPublicCourse(id);
+  if (!course) return { title: "Course" };
+
+  const title = `${course.code} ${course.name}`;
+  const description =
+    course.fileCount === 0
+      ? `Notes, study guides and worked examples for ${title} at UDST. Be the first to share yours on Raff.`
+      : `${course.fileCount} ${course.fileCount === 1 ? "file" : "files"} for ${title} at UDST: notes, study guides and worked examples shared by students on Raff.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/course/${course.id}` },
+    openGraph: { type: "website", siteName: "Raff", title, description, url: `/course/${course.id}` },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function CoursePage({ params, searchParams }: Params) {
@@ -110,16 +125,51 @@ export default async function CoursePage({ params, searchParams }: Params) {
       </section>
 
       {files.length === 0 ? (
-        <div className="card space-y-3 text-center">
-          <FileText size={24} strokeWidth={1.5} className="mx-auto text-[#aeaeb2] dark:text-[#636366]" />
-          <p className="font-medium">No files for {formatCode(course.code)} yet</p>
+        <section className="card space-y-5">
+          <div className="flex items-start gap-4">
+            <span className="app-icon h-12 w-12">
+              <Sparkles size={22} strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold">Be the first to share for {formatCode(course.code)}</h2>
+              <p className="mt-1 text-sm muted">
+                Nobody has shared anything for this course yet. Your notes from this class could help the next group
+                taking it, and they pay you back.
+              </p>
+            </div>
+          </div>
+
+          <ul className="grid gap-2 sm:grid-cols-3">
+            <li className="rounded-[12px] bg-[#f2f2f7] px-4 py-3 dark:bg-[#2c2c2e]">
+              <div className="text-xl font-semibold tabular-nums">
+                +{approvalReward(PRICE_TIERS[0].price, "Notes")} to +{approvalReward(PRICE_TIERS[PRICE_TIERS.length - 1].price, "Notes")}
+              </div>
+              <div className="text-xs muted">when your notes are approved, more for longer files</div>
+            </li>
+            <li className="rounded-[12px] bg-[#f2f2f7] px-4 py-3 dark:bg-[#2c2c2e]">
+              <div className="text-xl font-semibold tabular-nums">+{FIRST_UPLOAD_BONUS}</div>
+              <div className="text-xs muted">bonus on your first approved upload</div>
+            </li>
+            <li className="rounded-[12px] bg-[#f2f2f7] px-4 py-3 dark:bg-[#2c2c2e]">
+              <div className="text-xl font-semibold tabular-nums">
+                +{uploaderShare(PRICE_TIERS[0].price)} to +{uploaderShare(PRICE_TIERS[PRICE_TIERS.length - 1].price)}
+              </div>
+              <div className="text-xs muted">every time someone downloads it</div>
+            </li>
+          </ul>
+
           <p className="text-sm muted">
-            Have notes or a past paper for this course? Upload it and earn credits once it&apos;s approved.
+            Good first uploads: your lecture notes, a study guide for the midterm, or worked examples from the problem
+            sets. Only share your own work.{" "}
+            <Link href="/guidelines" className="underline underline-offset-4">
+              What&apos;s allowed
+            </Link>
           </p>
-          <Link href={`/upload?course=${course.id}`} className="btn-primary mx-auto">
+
+          <Link href={`/upload?course=${course.id}`} className="btn-primary btn-lg w-full justify-center sm:w-auto">
             <Upload size={16} strokeWidth={1.5} /> Upload the first file
           </Link>
-        </div>
+        </section>
       ) : (
         <section className="space-y-3">
           {allTypes.length > 1 && (
@@ -132,7 +182,7 @@ export default async function CoursePage({ params, searchParams }: Params) {
 
           <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
             {shown.map((r) => (
-              <li key={r.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+              <li key={r.id} className="flex items-center gap-2 px-4 py-3.5 sm:gap-3 sm:px-5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#f2f2f7] text-[#6e6e73] dark:bg-[#2c2c2e] dark:text-[#98989f]">
                   <FileText size={16} strokeWidth={1.5} />
                 </span>
@@ -148,6 +198,7 @@ export default async function CoursePage({ params, searchParams }: Params) {
                 ) : (
                   <DownloadButton resourceId={r.id} cost={r.cost} owned={owned.has(r.id)} />
                 )}
+                <ReportButton resourceId={r.id} title={r.title} />
               </li>
             ))}
           </ul>

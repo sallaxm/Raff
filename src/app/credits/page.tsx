@@ -87,7 +87,7 @@ export default async function CreditsPage() {
             • <strong>Longer files cost more and earn more.</strong> You pay once per file, and re-opening it is free.
           </li>
           <li>
-            • <strong>Your own notes, summaries, cheat sheets and labs earn double</strong> when approved, plus +
+            • <strong>Your own notes, study guides, worked examples, summaries and labs earn double</strong> when approved, plus +
             {FIRST_UPLOAD_BONUS} on your first approved upload.
           </li>
           <li>• Credits you earn above {WEEKLY_ALLOWANCE} never reset.</li>

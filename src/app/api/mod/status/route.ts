@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionUser, isModRole } from "@/lib/supabase/server";
 
-const STATUSES = ["pending", "approved", "rejected"] as const;
+const STATUSES = ["pending", "approved", "rejected", "hidden"] as const;
 type Status = (typeof STATUSES)[number];
 
 export async function POST(req: NextRequest) {

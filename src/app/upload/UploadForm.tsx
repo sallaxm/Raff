@@ -8,11 +8,12 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import CourseCode from "@/components/course/CourseCode";
 import { approvalReward, downloadCost, FIRST_UPLOAD_BONUS, isOriginalWork, plural, uploaderShare } from "@/lib/credits";
 import { cn } from "@/lib/format";
+import { RESOURCE_TYPES } from "@/lib/resourceTypes";
 
 export type CourseOption = { id: string; code: string; name: string; institution_id: string };
 export type ProgramOption = { id: string; name: string; short_name: string | null; institution_id: string };
 
-const CATEGORIES = ["Past Paper", "Notes", "Assignment", "Lab", "Cheat Sheet", "Summary", "Other"];
+const CATEGORIES = RESOURCE_TYPES;
 
 // Page counting is attempted for PDF and DOCX only.
 const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.txt,.md,.zip,.rar,.7z,.png,.jpg,.jpeg,.webp";
@@ -160,7 +161,8 @@ export default function UploadForm({
   const [target, setTarget] = useState<Target>("course");
   const [course, setCourse] = useState<CourseOption | null>(initialCourse);
   const [programId, setProgramId] = useState(defaultProgramId ?? programs[0]?.id ?? "");
-  const [type, setType] = useState("Past Paper");
+  const [type, setType] = useState<string>("Notes");
+  const [confirmed, setConfirmed] = useState(false);
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [detectedPages, setDetectedPages] = useState<number | null>(null);
@@ -191,6 +193,7 @@ export default function UploadForm({
     if (target === "course" && !course) return fail("Pick the course this file is for.");
     const program = programs.find((p) => p.id === programId);
     if (target === "program" && !program) return fail("Pick a program.");
+    if (!confirmed) return fail("Tick the box to confirm you have the right to share this file.");
 
     setBusy(true);
     try {
@@ -215,6 +218,8 @@ export default function UploadForm({
         status: "pending",
         course_id: target === "course" ? course!.id : null,
         major_id: target === "program" ? program!.id : null,
+        // Required by the database; it stamps its own server time.
+        rights_confirmed_at: new Date().toISOString(),
       });
 
       if (insertError) {
@@ -225,6 +230,7 @@ export default function UploadForm({
       setDone({ courseId: target === "course" ? course!.id : null, reward: approvalReward(cost, type), share: uploaderShare(cost) });
       setTitle("");
       setFile(null);
+      setConfirmed(false);
     } finally {
       setBusy(false);
     }
@@ -315,7 +321,7 @@ export default function UploadForm({
         <label className="label" htmlFor="title">Title</label>
         <input
           id="title"
-          placeholder={file ? file.name : "e.g. Midterm 2024 with solutions"}
+          placeholder={file ? file.name : "e.g. Week 3 notes: limits and continuity"}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="input"
@@ -336,14 +342,30 @@ export default function UploadForm({
           </>
         ) : (
           <span className="muted">
-            Longer files earn more, and your own notes, summaries, cheat sheets and labs earn double
+            Longer files earn more, and your own notes, study guides and worked examples earn double
           </span>
         )}
       </div>
 
+      <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-black/[0.08] px-4 py-3 text-sm dark:border-white/[0.1]">
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => setConfirmed(e.target.checked)}
+          required
+          className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+        />
+        <span>
+          This is my own work, or I have permission to share it, and it isn&apos;t a leaked exam or paid solution.{" "}
+          <Link href="/terms" className="text-accent underline underline-offset-4 dark:text-accent-ink" target="_blank">
+            Terms of Use
+          </Link>
+        </span>
+      </label>
+
       {msg && <p className={msg.ok ? "notice-success" : "notice-error"}>{msg.text}</p>}
 
-      <button type="button" onClick={upload} disabled={busy} className="btn-primary btn-lg w-full">
+      <button type="button" onClick={upload} disabled={busy || !confirmed} className="btn-primary btn-lg w-full">
         {busy ? "Uploading…" : "Upload"}
       </button>
     </section>

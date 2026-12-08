@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import { RESOURCE_TYPES } from "@/lib/resourceTypes";
+import ReportsPanel from "./ReportsPanel";
 
 type Row = {
   id: string;
@@ -16,7 +18,7 @@ type Row = {
   courses?: { code: string; name: string }[] | null;
 };
 
-const TYPES = ["Past Paper", "Notes", "Assignment", "Lab", "Cheat Sheet", "Summary", "Other"];
+const TYPES = RESOURCE_TYPES;
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return <div className="label mb-0">{children}</div>;
@@ -230,7 +232,7 @@ export default function ModPage() {
         <div>
           <h1 className="h1">Moderator</h1>
           <p className="text-sm muted">
-            {rows.length} pending · preview, edit metadata, approve.
+            Reports first, then {rows.length} pending {rows.length === 1 ? "upload" : "uploads"} to review.
           </p>
         </div>
 
@@ -242,9 +244,13 @@ export default function ModPage() {
         </button>
       </div>
 
+      <ReportsPanel />
+
+      <h2 className="h2">Pending uploads</h2>
       {msg && <p className="notice">{msg}</p>}
       {loading && <p className="text-sm muted">Loading…</p>}
 
+      {rows.length > 0 && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {rows.map((r) => {
           const editing = editingId === r.id;
@@ -442,6 +448,7 @@ export default function ModPage() {
           );
         })}
       </div>
+      )}
 
       {!loading && rows.length === 0 && (
         <p className="card text-sm muted">No pending uploads</p>

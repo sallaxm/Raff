@@ -53,7 +53,7 @@ language sql
 immutable
 set search_path = public
 as $$
-  select coalesce(p_type, '') in ('Notes', 'Summary', 'Cheat Sheet', 'Lab');
+  select coalesce(p_type, '') in ('Notes', 'Study Guide', 'Worked Examples', 'Summary', 'Cheat Sheet', 'Lab');
 $$;
 
 revoke execute on function public.is_original_work(text) from public, anon;

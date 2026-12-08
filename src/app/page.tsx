@@ -6,6 +6,14 @@ import CourseCode from "@/components/course/CourseCode";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getCourseCounts, getStudentContext } from "@/lib/courses";
 import { one, timeAgo } from "@/lib/format";
+import type { Metadata } from "next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: `${SITE_NAME}: ${SITE_TAGLINE}` },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
 
 type Course = { id: string; code: string; name: string };
 
@@ -61,10 +69,10 @@ export default async function HomePage() {
       <section className="card-hero grid gap-8 md:grid-cols-[minmax(0,1fr)_260px] md:items-center">
         <div className="space-y-4">
           <h1 className="max-w-xl font-display text-[34px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[46px] md:tracking-[-0.03em]">
-            Past papers and notes for every UDST course
+            Notes, study guides and worked examples for every UDST course
           </h1>
           <p className="max-w-lg text-[17px] leading-[26px] prose-body">
-            Shared by students, filed by course code. Search a course to see everything for it.
+            Made by students who took the course, filed by course code. Search yours to see what&apos;s been shared.
           </p>
           <div className="max-w-xl pt-1">
             <SearchBox size="lg" />
@@ -143,8 +151,8 @@ export default async function HomePage() {
         <section className="card grid grid-cols-1 divide-y divide-black/[0.08] p-0 dark:divide-white/[0.08] md:grid-cols-3 md:divide-x md:divide-y-0">
           {[
             { href: "/browse", icon: GraduationCap, title: "Find your program", text: "Every UDST bachelor, diploma and master's study plan, year by year" },
-            { href: "/search", icon: FileText, title: "Open a course", text: "Every past paper, note and lab for that course in one list" },
-            { href: "/profile", icon: Upload, title: "Share and earn", text: "Earn a credit each time someone downloads your upload" },
+            { href: "/search", icon: FileText, title: "Open a course", text: "Every note, study guide and worked example for that course in one list" },
+            { href: "/profile", icon: Upload, title: "Share and earn", text: "Earn credits when your notes are approved, and again each time they are downloaded" },
           ].map(({ href, icon: Icon, title, text }) => (
             <Link key={title} href={href} className="p-5 transition-colors duration-150 ease-out hover:bg-[#fbfbfd] dark:hover:bg-[#2c2c2e]">
               <div className="flex items-center gap-2.5">
@@ -196,7 +204,17 @@ export default async function HomePage() {
         </div>
 
         {latest.length === 0 ? (
-          <p className="card text-sm muted">No uploads yet</p>
+          <div className="card flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">No files shared yet</p>
+              <p className="text-sm muted">
+                Upload your notes or a study guide and earn credits once it&apos;s approved, plus a +10 bonus on your first.
+              </p>
+            </div>
+            <Link href="/upload" className="btn-primary shrink-0">
+              <Upload size={16} strokeWidth={1.5} /> Upload
+            </Link>
+          </div>
         ) : (
           <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
             {latest.map((r) => (

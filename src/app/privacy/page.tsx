@@ -39,7 +39,12 @@ export default function PrivacyPage() {
             </li>
             <li>
               • <strong>Uploads:</strong> the files you upload and their details (title, course,
-              type, file name, size and page count), plus moderation status.
+              type, file name, size and page count), moderation status, and the time you confirmed the
+              file is your own work or shared with permission.
+            </li>
+            <li>
+              • <strong>Reports:</strong> if you report a file, the reason, any details you add, and that it
+              came from your account. The uploader isn’t told who reported it.
             </li>
             <li>
               • <strong>Activity:</strong> which resources you’ve downloaded and a log of every
@@ -51,31 +56,54 @@ export default function PrivacyPage() {
         <Section title="How it’s used">
           <p>
             To sign you in, stop you paying twice for the same download, calculate credits, enforce
-            daily upload limits, and let moderators review uploads and act on rule-breaking
-            accounts. We don’t use your data for advertising and we don’t sell it.
+            upload limits, let moderators review uploads and reports, and act on rule-breaking
+            accounts (see the{" "}
+            <Link href="/terms" className="underline underline-offset-4">
+              Terms of Use
+            </Link>
+            ). We don’t use your data for advertising and we don’t sell it.
           </p>
         </Section>
 
         <Section title="Who can see what">
           <ul className="space-y-1">
             <li>• Other students see approved resources, not who you are or what you’ve downloaded.</li>
-            <li>• Moderators can view pending uploads, uploader accounts and credit history to review content and investigate abuse.</li>
+            <li>• Moderators can view pending uploads, reports, uploader accounts and credit history to review content and investigate abuse.</li>
             <li>• Files are stored privately and are only served through short-lived download links.</li>
           </ul>
         </Section>
 
 
+        <Section title="Visitor statistics">
+          <p>
+            We use <strong>Vercel Web Analytics</strong> to count visits, which pages are popular and how many
+            people sign up. It doesn’t use cookies, doesn’t follow you to other sites and doesn’t identify you.
+            It records the page address, the referring site, your country, and your browser, operating system and
+            device type. Visitors are counted using a hash of the request that is discarded after a day. See{" "}
+            <a
+              href="https://vercel.com/docs/analytics/privacy-policy"
+              className="underline underline-offset-4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Vercel’s analytics privacy notice
+            </a>
+            . We don’t use any other analytics, advertising or tracking tools.
+          </p>
+        </Section>
+
         <Section title="Where it’s stored">
           <p>
-            Accounts, the database and files are hosted with Supabase, and the website itself runs
-            on a third-party hosting provider. Both process data on our behalf only.
+            Accounts, the database and files are hosted with Supabase, and the website and visitor
+            statistics run on Vercel. Both process data on our behalf only.
           </p>
         </Section>
 
         <Section title="Cookies and local storage">
           <p>
             We use essential cookies to keep you signed in, and your browser’s local storage to
-            remember your light/dark theme. There are no tracking or advertising cookies.
+            remember your light/dark theme. There are no tracking or advertising cookies, and the visitor
+            statistics above don’t use cookies either.
           </p>
         </Section>
 

@@ -10,6 +10,7 @@ import {
   FolderSearch,
   Home,
   Search,
+  ScrollText,
   Info,
   MessageSquare,
   Shield,
@@ -46,6 +47,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/guidelines", label: "Guidelines", icon: BookOpen },
       { href: "/feedback", label: "Feedback", icon: MessageSquare },
+      { href: "/terms", label: "Terms", icon: ScrollText },
       { href: "/privacy", label: "Privacy", icon: Shield },
       { href: "/about", label: "About", icon: Info },
     ],
@@ -86,6 +88,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <div className="px-3 pb-1.5 pt-5 text-[13px] font-medium text-[#6e6e73] dark:text-[#98989f]">{children}</div>;
 }
 
+let refillClaim: Promise<void> | null = null;
+
 export default function SideNav() {
   const supabase = useMemo(() => supabaseBrowser(), []);
   const pathname = usePathname();
@@ -97,8 +101,10 @@ export default function SideNav() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
 
-      // Apply this week's free refill if it's due (no-op otherwise).
-      await supabase.rpc("claim_weekly_refill");
+      // Apply this week's free refill if it's due (no-op otherwise). Once per
+      // page load: the sidebar and the mobile drawer both render this nav.
+      refillClaim ??= supabase.rpc("claim_weekly_refill").then(() => undefined);
+      await refillClaim;
 
       const { data: profile } = await supabase
         .from("profiles")

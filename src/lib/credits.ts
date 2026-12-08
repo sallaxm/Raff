@@ -20,7 +20,7 @@ export const PRICE_TIERS = [
 ] as const;
 
 /** Types students write themselves; approval pays double. Mirrors public.is_original_work(). */
-export const ORIGINAL_WORK_TYPES = ["Notes", "Summary", "Cheat Sheet", "Lab"];
+export const ORIGINAL_WORK_TYPES = ["Notes", "Study Guide", "Worked Examples", "Summary", "Cheat Sheet", "Lab"];
 
 /** Cheapest price (a short file). */
 export const MIN_DOWNLOAD_COST = PRICE_TIERS[0].price;

@@ -14,7 +14,7 @@ them in `src/lib/credits.ts`.
 | Every Sunday 00:00 (Qatar) | balance topped back **up to** 10 (no change if already ≥ 10) | `WEEKLY_REFILL` |
 | Download a file (once per file; re-opening is free) | −2 to −5 by length (or the moderator's price) | `DOWNLOAD` |
 | Someone downloads your file | +half the price, rounded up | `UPLOAD_EARNING` |
-| Moderator approves your upload | +the price, doubled for Notes/Summary/Cheat Sheet/Lab (× quality multiplier, or an exact override) | `UPLOAD_REWARD` |
+| Moderator approves your upload | +the price, doubled for Notes/Study Guide/Worked Examples/Summary/Cheat Sheet/Lab (× quality multiplier, or an exact override) | `UPLOAD_REWARD` |
 | First approved upload | +10 one-time bonus (included in `UPLOAD_REWARD`) | `UPLOAD_REWARD` |
 
 ### Price by length
@@ -75,3 +75,10 @@ cheapest way to download. See migration 052 for details.
 ## Also available (no UI yet)
 
 - Boosts (`create_boost`) and bounties (`create_bounty`, `award_bounty`).
+
+## Integrity safeguards (migration 055)
+
+- Every new upload must carry `resources.rights_confirmed_at` (the uploader ticked "my own work / permission to share / not a leaked exam or paid solution"). A `BEFORE INSERT` trigger rejects uploads without it, for every caller, and stamps the server time.
+- Files can be reported (`report_resource`, reasons: copyright, leaked_exam, wrong_course, low_quality, other). Mods resolve reports on `/mod` with `hide_resource`, `dismiss_report` and `unhide_resource`.
+- A hidden file has `status = 'hidden'`: it drops out of every listing and count, and both the download RPC and `/api/download/[id]` refuse it, including for people who already bought it.
+- `profiles.banned` now blocks uploads, downloads (a trigger on `downloads`) and reports, as well as the weekly refill. Mods ban with `set_user_banned`.

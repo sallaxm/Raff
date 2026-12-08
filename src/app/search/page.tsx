@@ -59,7 +59,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const pinned = new Set(ctx.pinned.map((c) => c.id));
 
   // Courses with files first, then alphabetical
-  courses.sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.code.localeCompare(b.code));
+  // Code matches first (typing "math" should list MATH courses before
+  // "Mathematics for IT"), then courses with more files, then by code.
+  const codePrefix = q ? normaliseCode(q).replace(/[\\%_]/g, "").toUpperCase() : "";
+  const codeHit = (c: Course) => (codePrefix && c.code.toUpperCase().startsWith(codePrefix) ? 0 : 1);
+  courses.sort(
+    (a, b) =>
+      codeHit(a) - codeHit(b) || (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.code.localeCompare(b.code)
+  );
 
   return (
     <main className="page-narrow">
@@ -78,7 +85,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section className="space-y-2">
             <h2 className="h2">Courses</h2>
             {courses.length === 0 ? (
-              <p className="text-sm muted">No courses match “{q}”.</p>
+              <p className="card text-sm muted">
+                No courses match “{q}”. Try the code from your timetable, like MATH1103, or{" "}
+                <Link href="/browse" className="underline underline-offset-4">
+                  browse by program
+                </Link>
+                .
+              </p>
             ) : (
               <div className="grid grid-cols-1 gap-2">
                 {courses.map((c) => (
@@ -97,7 +110,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section className="space-y-2">
             <h2 className="h2">Files</h2>
             {files.length === 0 ? (
-              <p className="text-sm muted">No file titles match “{q}”. Try the course code instead.</p>
+              <p className="card text-sm muted">
+                No file titles match “{q}”. Open the course above to see all its files, or{" "}
+                <Link href="/upload" className="underline underline-offset-4">
+                  upload your own notes
+                </Link>
+                .
+              </p>
             ) : (
               <ul className="card divide-y divide-black/[0.06] p-0 dark:divide-white/[0.06]">
                 {files.map((f) => (
