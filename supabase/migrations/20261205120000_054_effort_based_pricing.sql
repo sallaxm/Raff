@@ -7,8 +7,8 @@
 --   15–39 pages     4            +2                         +4 / +8
 --   40+ pages       5            +3                         +5 / +10
 --
--- "Original work" = types students write themselves: Notes, Summary,
--- Cheat Sheet, Lab. Past papers and other types get the base reward.
+-- "Original work" = types students write themselves: Notes, Study Guide,
+-- Worked Examples, Summary, Cheat Sheet, Lab. Other types get the base reward.
 -- Uploader share is half the price rounded up, so the rest (1–2 credits)
 -- leaves circulation on every download. Moderator price and reward
 -- overrides, the weekly refill (053) and the +10 first-upload bonus are unchanged.
