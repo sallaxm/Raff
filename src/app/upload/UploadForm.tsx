@@ -16,6 +16,14 @@ export type ProgramOption = { id: string; name: string; short_name: string | nul
 const CATEGORIES = RESOURCE_TYPES;
 
 // Page counting is attempted for PDF and DOCX only.
+/** Matches the storage bucket limit. */
+const MAX_FILE_MB = 50;
+const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+
+function formatMb(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+}
+
 const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.txt,.md,.zip,.rar,.7z,.png,.jpg,.jpeg,.webp";
 
 type Target = "course" | "program";
@@ -179,7 +187,8 @@ export default function UploadForm({
   useEffect(() => {
     let cancelled = false;
     setDetectedPages(null);
-    if (file) void detectPages(file).then((p) => !cancelled && setDetectedPages(p));
+    // Skip counting pages of oversized files: parsing them can freeze a phone.
+    if (file && file.size <= MAX_FILE_BYTES) void detectPages(file).then((p) => !cancelled && setDetectedPages(p));
     return () => {
       cancelled = true;
     };
@@ -190,6 +199,11 @@ export default function UploadForm({
     const fail = (text: string) => setMsg({ ok: false, text });
 
     if (!file) return fail("Choose a file to upload.");
+    if (file.size > MAX_FILE_BYTES) {
+      return fail(
+        `This file is ${formatMb(file.size)}. The limit is ${MAX_FILE_MB} MB, so compress the PDF first (see the tip under the file box) and try again.`
+      );
+    }
     if (target === "course" && !course) return fail("Pick the course this file is for.");
     const program = programs.find((p) => p.id === programId);
     if (target === "program" && !program) return fail("Pick a program.");
@@ -309,12 +323,23 @@ export default function UploadForm({
         >
           <UploadCloud size={24} strokeWidth={1.5} className="text-[#6e6e73] dark:text-[#98989f]" />
           {file ? (
-            <span className="max-w-full truncate text-sm font-medium">{file.name}</span>
+            <>
+              <span className="max-w-full truncate text-sm font-medium">{file.name}</span>
+              <span className={cn("text-xs", file.size > MAX_FILE_BYTES ? "text-[#ff3b30] dark:text-[#ff453a]" : "muted")}>
+                {formatMb(file.size)}
+                {file.size > MAX_FILE_BYTES ? ` · over the ${MAX_FILE_MB} MB limit` : ""}
+              </span>
+            </>
           ) : (
-            <span className="text-sm muted">Tap to choose a file · PDF, DOCX, slides, images… (max 50 MB)</span>
+            <span className="text-sm muted">Tap to choose a file · PDF, DOCX, slides, images… (max {MAX_FILE_MB} MB)</span>
           )}
         </label>
         <input id="file" type="file" accept={ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="sr-only" />
+        <p className="mt-2 text-xs muted">
+          <strong className="font-medium text-[#3c3c43] dark:text-[#ebebf5]">Tip:</strong> compress large PDFs before
+          uploading. Scanned notes are often 20 MB or more and shrink to 2–5 MB with any free &ldquo;compress PDF&rdquo;
+          tool. Smaller files upload faster and are easier to open on mobile data.
+        </p>
       </div>
 
       <div>
@@ -329,7 +354,9 @@ export default function UploadForm({
       </div>
 
       <div className="rounded-[10px] bg-[#f2f2f7] px-4 py-3 text-sm dark:bg-[#2c2c2e]">
-        {file ? (
+        {file && file.size > MAX_FILE_BYTES ? (
+          <span className="muted">Compress this file below {MAX_FILE_MB} MB to see what you&apos;ll earn.</span>
+        ) : file ? (
           <>
             <div className="font-medium">
               You earn +{reward} when approved, then +{share} every time someone downloads it
