@@ -82,3 +82,9 @@ cheapest way to download. See migration 052 for details.
 - Files can be reported (`report_resource`, reasons: copyright, leaked_exam, wrong_course, low_quality, other). Mods resolve reports on `/mod` with `hide_resource`, `dismiss_report` and `unhide_resource`.
 - A hidden file has `status = 'hidden'`: it drops out of every listing and count, and both the download RPC and `/api/download/[id]` refuse it, including for people who already bought it.
 - `profiles.banned` now blocks uploads, downloads (a trigger on `downloads`) and reports, as well as the weekly refill. Mods ban with `set_user_banned`.
+
+## Private files (migration 056)
+
+- The `resources` storage bucket is private, with a 50 MB per-file limit set on the bucket.
+- `resources.storage_path` isn't readable by `anon` or `authenticated`. Files are only served as 15-second signed URLs from `/api/download/[id]` (after payment) and `/api/resource-preview/[id]`.
+- New columns on `public.resources` need their own `grant select (column) ... to anon, authenticated`, because table-wide SELECT was replaced by column grants.

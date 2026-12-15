@@ -31,7 +31,7 @@ export default function PricingTable() {
       </div>
       <p className="mt-2 text-[13px] muted">
         Earn each: what the uploader gets per download. Approved: one-time reward, the second number for your own
-        notes, summaries, cheat sheets and labs.
+        notes, study guides, worked examples, summaries, cheat sheets and labs.
       </p>
     </div>
   );
