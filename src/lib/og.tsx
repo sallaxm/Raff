@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import ShelfMark from "@/components/ShelfMark";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -18,11 +19,7 @@ function Logo() {
           backgroundImage: GRADIENT,
         }}
       >
-        <svg width="38" height="38" viewBox="0 0 18 18">
-          <rect x="2" y="3.5" width="14" height="11" rx="2.5" fill="white" fillOpacity="0.95" />
-          <rect x="4.5" y="7" width="6" height="1.4" rx="0.7" fill="#a77bff" />
-          <rect x="4.5" y="9.8" width="9" height="1.4" rx="0.7" fill="#a77bff" fillOpacity="0.55" />
-        </svg>
+        <ShelfMark size={44} />
       </div>
       <div style={{ display: "flex", fontSize: 40, fontWeight: 700, color: "#000", letterSpacing: -1 }}>Raff</div>
     </div>
